@@ -616,7 +616,7 @@ function open(id){
   <div class="info"><button class="close" id="cx" aria-label="Cerrar">✕</button>
   <span class="brand">${esc(d.b)} · ${esc(d.l)}</span><h2 id="dn">${esc(d.n)}</h2>
   <div class="kv"><div>Año<b>${d.y||'Desconocido'}</b></div><div>Precio de salida<b>${esc(d.ret)}</b></div><div>Valor hoy (EE. UU.)<b>${esc(d.now)}</b></div><div>En Wallapop (dic. 2026)<b>${esc(d.es)}</b></div></div><p class="wpn">Lo que se pide en Wallapop por ella sola, sin lotes ni intercambios. Es precio pedido, no de venta.</p>
-  <h4>Lo que cuenta ${esc(CR[d.cr])} <a class="handle" href="https://www.tiktok.com/@${d.cr}" target="_blank" rel="noopener">@${esc(d.cr)}</a></h4><p>${esc(d.say)}</p>
+  <h4>Lo que cuenta ${esc(CR[d.cr])} <a class="handle" href="${d.vid}" target="_blank" rel="noopener">@${esc(d.cr)} · ver su vídeo ▶</a></h4><p>${esc(d.say)}</p>
   ${d.more.length?`<h4>También la enseñan</h4><ul class="more">${d.more.map(([c,v,t])=>`<li><a href="https://www.tiktok.com/@${c}/video/${v}" target="_blank" rel="noopener">${esc(t)}</a> · @${esc(c)}</li>`).join('')}</ul>`:''}
   <h4>Mis fotos</h4><div class="photos" id="myph"></div><label class="btn addph"><input type="file" accept="image/*" id="phin" hidden multiple>📷 Añadir foto de la mía</label><p class="hint">Las fotos se guardan solo en este móvil. Nadie más las ve.</p>
   <h4>Datos de interés</h4><ul>${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
