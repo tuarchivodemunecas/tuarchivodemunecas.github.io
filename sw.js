@@ -1,5 +1,5 @@
 // Versión 7518ede3ea: cambia sola cada vez que se regenera la app
-const CACHE='munecas-7518ede3eab';
+const CACHE='munecas-7b1758edd3';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
