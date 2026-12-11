@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Muñecas">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Tu archivo de muñecas</title>
+<script>window.vidId=u=>/\/video\/\d+/.test(u)||/instagram\.com\/(?:[\w.]+\/)?(reel|p)\/[\w-]+/.test(u);window.playTk=b=>{const u=b.dataset.u;let src,h;const m=u.match(/\/video\/(\d+)/);if(m){src='https://www.tiktok.com/player/v1/'+m[1]+'?autoplay=1&description=1&rel=0';h=600}else{const g=u.match(/instagram\.com\/(?:[\w.]+\/)?(reel|p)\/([\w-]+)/);src='https://www.instagram.com/'+g[1]+'/'+g[2]+'/embed/';h=640}const w=document.createElement('div');w.className='player';const f=document.createElement('iframe');f.src=src;f.height=h;f.allow='autoplay; fullscreen; encrypted-media';f.setAttribute('allowfullscreen','');f.title='Vídeo';w.appendChild(f);b.replaceWith(w)};</script><style>.player{width:100%;flex:1 1 100%;display:flex;justify-content:center;margin:4px 0 8px}.player iframe{width:100%;max-width:340px;border:0;border-radius:16px;background:#000}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -621,7 +622,7 @@ function open(id){
   <h4>Datos de interés</h4><ul>${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
   <h4>Dónde buscarla</h4><p>${d.where.map(esc).join(' · ')}</p>
   <h4>Comprar en España</h4><div class="es">${esLinks(d).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>
-  <div class="btns"><a class="btn main" href="${d.vid}" target="_blank" rel="noopener">${d.vid.includes('/playlist/')?'Ver su lista en TikTok':d.vid.includes('tiktok')?'Ver su vídeo en TikTok':'Ver su vídeo'}</a>
+  <div class="btns">${vidId(d.vid)?`<button class="btn main" type="button" data-u="${d.vid}" onclick="playTk(this)">▶ Ver el vídeo aquí</button><a class="btn" href="${d.vid}" target="_blank" rel="noopener">${d.vid.includes('tiktok')?'Abrir en TikTok':'Abrir en Instagram'}</a>`:`<a class="btn main" href="${d.vid}" target="_blank" rel="noopener">${d.vid.includes('/playlist/')?'Ver su lista en TikTok':'Ver su vídeo'}</a>`}
   <a class="btn" href="${esc(shopLink(d).u)}" target="_blank" rel="noopener">${shopLink(d).t}</a>
   <button class="btn" data-t="fav" aria-pressed="${has('fav',d.id)}">${has('fav',d.id)?'En mi lista':'La quiero'}</button>
   <button class="btn" data-t="mia" aria-pressed="${has('mia',d.id)}">${has('mia',d.id)?'Ya la tengo':'Marcar que la tengo'}</button></div>
