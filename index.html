@@ -131,6 +131,11 @@ select{min-height:44px;border-radius:999px;border:2px solid var(--line);backgrou
 .card{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;text-align:left;padding:0}
 .card:hover{transform:translateY(-3px);border-color:var(--pink)}
 .art{position:relative;height:190px;background:var(--pinkbg)}
+.art img.pf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.pcred{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:600;padding:2px 7px;border-radius:9px}
+.sheet .art:has(img.pf){min-height:420px}
+@media(max-width:640px){.sheet .art:has(img.pf){min-height:360px}}
+
 .art svg{position:absolute;inset:0;width:100%;height:100%}
 .yr{position:absolute;left:12px;top:12px;background:var(--ink);color:var(--bg);font:900 14px Rubik,sans-serif;border-radius:10px;padding:3px 9px}
 .fav{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;display:grid;place-items:center}
@@ -611,6 +616,8 @@ try{saved=Object.assign(saved,JSON.parse(localStorage.getItem('pelusa-archivo')|
 const save=()=>{try{localStorage.setItem('pelusa-archivo',JSON.stringify(saved))}catch(e){}};
 const has=(k,id)=>saved[k].includes(id);
 const toggle=(k,id)=>{saved[k]=has(k,id)?saved[k].filter(x=>x!==id):[...saved[k],id];save()};
+const FOTO=new Set(["alice", "bratziez", "dia-muertos", "evelynna", "liroro", "mythcove", "playmobil-barbie", "reel-drama", "sk-alien", "sk-elvira", "sk-river", "werecats"]);
+const art=(d,uid)=>{const b=FOTO.has(d.id)?d.id:(FOTO.has(d.id.replace(/-\d+$/,''))?d.id.replace(/-\d+$/,''):null);return doll(d,uid)+(b?`<img class="pf" src="foto-${b}.jpg" alt="${esc(d.n)} en un vídeo de @pelusa.doll" loading="lazy" onerror="this.nextElementSibling.remove();this.remove()"><span class="pcred">📷 @pelusa.doll</span>`:'')};
 const doll=(d,uid)=>`<svg viewBox="0 0 200 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs><linearGradient id="g${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.dress}"/><stop offset="1" stop-color="${d.dress}" stop-opacity=".75"/></linearGradient></defs>
 <ellipse cx="100" cy="182" rx="40" ry="6" fill="#000" opacity=".15"/>
@@ -644,7 +651,7 @@ function list(){
   const y=d=>d.y||0;
   r.sort(so==='year-a'?(a,b)=>(y(a)||9999)-(y(b)||9999):so==='val-d'?(a,b)=>b.v-a.v:so==='name'?(a,b)=>a.n.localeCompare(b.n,'es'):(a,b)=>y(b)-y(a));
   $('grid').innerHTML=r.length?r.map((d,i)=>`<article class="card" tabindex="0" data-id="${d.id}" aria-label="${esc(d.n)}">
-    <div class="art" data-ph="${d.id}">${doll(d,'c'+i)}<span class="yr">${d.y||'¿?'}</span><button class="fav" data-f="${d.id}" aria-pressed="${has('fav',d.id)}" aria-label="Añadir a mi lista de deseos">${heart}</button></div>
+    <div class="art" data-ph="${d.id}">${art(d,'c'+i)}<span class="yr">${d.y||'¿?'}</span><button class="fav" data-f="${d.id}" aria-pressed="${has('fav',d.id)}" aria-label="Añadir a mi lista de deseos">${heart}</button></div>
     <div class="body"><span class="brand">${esc(d.b)}</span><h3>${esc(d.n)}${isNew(d.id)?'<span class="new">Nueva</span>':''}</h3><span class="line">${esc(d.l)}</span><span class="who">@${esc(d.cr)}${d.more.length?` +${new Set(d.more.map(m=>m[0]).filter(c=>c!==d.cr)).size||''}`:''}</span>
     <span class="tag ${d.st}">${{tienda:'Aún en tiendas',desc:'Descatalogada',reserva:'En preventa',rumor:'Sin confirmar'}[d.st]}${has('mia',d.id)?' · La tengo':''}</span>
     <div class="prices"><span>Salió a<b>${esc(d.ret)}</b></span><span class="now">Hoy<b>${esc(d.now)}</b></span></div><div class="wp">Wallapop: <b>${esc(d.es)}</b></div></div></article>`).join('')
@@ -654,7 +661,7 @@ function list(){
 }
 function open(id){
   const d=D.find(x=>x.id===id);if(!d)return;
-  $('sheet').innerHTML=`<div class="art">${doll(d,'m')}<span class="yr">${d.y||'¿?'}</span></div>
+  $('sheet').innerHTML=`<div class="art">${art(d,'m')}<span class="yr">${d.y||'¿?'}</span></div>
   <div class="info"><button class="close" id="cx" aria-label="Cerrar">✕</button>
   <span class="brand">${esc(d.b)} · ${esc(d.l)}</span><h2 id="dn">${esc(d.n)}</h2>
   <div class="kv"><div>Año<b>${d.y||'Desconocido'}</b></div><div>Precio de salida<b>${esc(d.ret)}</b></div><div>Valor hoy (EE. UU.)<b>${esc(d.now)}</b></div><div>En Wallapop (dic. 2026)<b>${esc(d.es)}</b></div></div><p class="wpn">Lo que se pide en Wallapop por ella sola, sin lotes ni intercambios. Es precio pedido, no de venta.</p>
