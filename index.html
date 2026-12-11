@@ -104,6 +104,17 @@ button,input,select{font:inherit;color:inherit}
 .chip[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
 select{min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:15px;font-weight:700}
 </style>
+<style>
+@media(max-width:700px){
+.bar{position:static;padding:10px 12px}
+.bar .wrap{gap:8px}
+.search{flex:1 1 100%}
+.chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto}
+.bar select{flex:1 1 30%;min-width:0;font-size:14px;padding:0 8px}
+}
+</style>
 <nav class="bar" aria-label="Filtros">
   <div class="wrap">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Busca una muñeca, marca o colección…" aria-label="Buscar"></label>
