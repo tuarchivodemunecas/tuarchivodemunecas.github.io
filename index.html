@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muñecas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Tu archivo de muñecas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday collector fun, playful but tidy
+   IDEA a trading-card binder: each doll is a collectible card in a sleeve
+   PICTURE the live card grid itself, each card with a stylised generic doll in its colours
+   COLOUR black ground at night / white by day, hot pink dominant, mint accent
+   TYPE Rubik 900 display + Nunito text
+   LAYOUT pink band with title and search, filters row, card grid; phone stacks to 1-2 columns */
+:root{color-scheme:light dark;--bg:light-dark(#fff5fa,#0b0b0d);--ink:light-dark(#0e0e10,#fbeef5);--soft:light-dark(#6d5a6c,#c6b2c3);--pink:#ff2e88;--pinkbg:light-dark(#ffe1ef,#3a1229);--card:light-dark(#fff,#161618);--line:light-dark(#0e0e10,#3a3a40);--mint:light-dark(#00a991,#3fe0c5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.card:hover{border-color:var(--pink);box-shadow:5px 5px 0 var(--pink)}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#0e0e10;color:#fff;border-bottom:6px solid var(--pink);position:relative;overflow:hidden}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;position:relative}
+.top h1{font-size:clamp(34px,6vw,56px);font-weight:900}
+.top h1 em{font-style:normal;color:var(--pink)}
+.top p{margin:10px 0 0;max-width:56ch;font-weight:600}
+.badge{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;margin-bottom:14px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.stat{background:#1c1c20;color:#fff;border:2px solid var(--pink);border-radius:16px;padding:10px 16px;min-width:7.5em}
+.stat b{display:block;font:900 28px/1 Rubik,sans-serif;color:var(--pink)}
+.stat span{font-size:13px;font-weight:700}
+.crs a{color:#fff;font-weight:800;margin-right:10px;text-decoration:none;border-bottom:2px solid var(--pink)}
+.dots{position:absolute;inset:0;opacity:.18;pointer-events:none}
+@media(max-width:700px){.top .wrap{grid-template-columns:1fr}.stats{justify-content:flex-start}}
+</style>
+
+<style>
+.appbar{background:#0e0e10;color:#fff;padding:10px max(5vw,16px);padding-top:max(10px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:2px solid var(--pink)}
+.appbar .prog{flex:1 1 200px;font-weight:800;font-size:14px}
+.appbar .bar2{height:8px;border-radius:99px;background:#2a2a30;margin-top:4px;overflow:hidden}
+.appbar .bar2 i{display:block;height:100%;background:var(--pink);width:0;transition:width .3s}
+.appbtn{border:2px solid var(--pink);background:transparent;color:#fff;border-radius:999px;padding:0 14px;min-height:40px;font-weight:800;font-size:14px;cursor:pointer}
+.appbtn.on{background:var(--pink)}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#0e0e10;color:#fff;border:2px solid var(--pink);border-radius:16px;padding:12px 16px;font-weight:700;z-index:50;max-width:92vw;box-shadow:0 8px 30px #0006}
+.toast button{margin-left:10px}
+.new{background:var(--pink);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;margin-left:6px;vertical-align:middle}
+.art img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:8px 0}
+.photos figure{margin:0;position:relative}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.photos button{position:absolute;top:4px;right:4px;border:0;border-radius:999px;background:#000b;color:#fff;width:28px;height:28px;cursor:pointer}
+.addph{display:inline-flex;align-items:center;gap:6px}
+.hint{font-size:13px;opacity:.75;margin:4px 0 0}
+.install[hidden]{display:none}
+.install{background:#1c1c20;color:#fff;padding:12px max(5vw,16px);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<div class="appbar" id="appbar">
+  <div class="prog"><span id="progtxt">Mi colección</span><div class="bar2"><i id="progbar"></i></div></div>
+  <button class="appbtn" id="btnMine" aria-pressed="false">Ver mi colección</button>
+  <button class="appbtn" id="btnBackup">Guardar copia</button>
+  <button class="appbtn" id="btnRestore">Recuperar copia</button>
+  <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+</div>
+<div class="install" id="install" hidden></div>
+<header class="top band">
+  <svg class="dots" aria-hidden="true"><defs><pattern id="pd" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.2" fill="#ff2e88"/></pattern></defs><rect width="100%" height="100%" fill="url(#pd)"/></svg>
+  <div class="wrap">
+    <div>
+      <span class="badge">Hecho por fans · no oficial</span>
+      <h1>Tu archivo de <em>muñecas</em></h1>
+      <p>Las muñecas que enseñan las creadoras de TikTok, con su año, lo que costaban, lo que valen hoy y dónde encontrarlas. Cada ficha lleva al vídeo de quien la presenta.</p>
+      <p class="crs" id="crs"></p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:0 14px;min-height:44px}
+.search input{border:0;background:none;outline:none;width:100%;font-size:16px;min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;font-weight:800;font-size:14px}
+.chip[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
+select{min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:15px;font-weight:700}
+</style>
+<nav class="bar" aria-label="Filtros">
+  <div class="wrap">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Busca una muñeca, marca o colección…" aria-label="Buscar"></label>
+    <div class="chips" id="brands"></div>
+    <select id="st" aria-label="Estado"><option value="">Todas</option><option value="tienda">Aún en tiendas</option><option value="desc">Descatalogadas</option><option value="fav">Mi lista de deseos</option><option value="mia">Ya las tengo</option></select>
+    <select id="cr" aria-label="Cuenta"><option value="">Todas las cuentas</option></select>
+    <select id="sort" aria-label="Ordenar"><option value="year-d">Más nuevas</option><option value="year-a">Más antiguas</option><option value="val-d">Más valiosas</option><option value="name">Nombre A–Z</option></select>
+  </div>
+</nav>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;text-align:left;padding:0}
+.card:hover{transform:translateY(-3px);border-color:var(--pink)}
+.art{position:relative;height:190px;background:var(--pinkbg)}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.yr{position:absolute;left:12px;top:12px;background:var(--ink);color:var(--bg);font:900 14px Rubik,sans-serif;border-radius:10px;padding:3px 9px}
+.fav{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;display:grid;place-items:center}
+.fav svg{position:static;width:22px;height:22px}
+.fav[aria-pressed=true] path{fill:var(--pink);stroke:var(--pink)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.brand{font-size:13px;font-weight:800;color:var(--mint)}
+.body h3{font-size:20px;font-weight:700}
+.line{font-size:14px;color:var(--soft)}
+.prices{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
+.prices b{display:block;font:700 16px Rubik,sans-serif;white-space:nowrap}
+.prices .now b{color:var(--pink)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--pinkbg);width:max-content}
+.tag.desc{background:var(--ink);color:var(--bg)}
+.tag.reserva{background:var(--pink);color:#fff}.tag.rumor{background:transparent;border:2px dashed var(--pink);color:var(--ink)}
+.empty{text-align:center;padding:48px 16px;color:var(--soft);font-weight:700}
+.note{font-size:13px;color:var(--soft);margin:0 0 16px}
+</style>
+<main class="band">
+  <div class="wrap">
+    <p class="note">Precios orientativos en dólares, sacados de tiendas y ventas de segunda mano en EE. UU., y precio en euros de lo que se pide en Wallapop (revisados en diciembre de 2026). Cada ficha tiene enlaces para comprarla en España.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(20,13,20,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.dlg.open{display:flex}
+.sheet{background:var(--bg);border-radius:26px;max-width:760px;width:100%;max-height:calc(100% - 16px);overflow:auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.sheet .art{height:auto;min-height:280px}
+.sheet .art svg{position:sticky;top:0;height:min(420px,70vh);inset:auto;display:block}
+.info{padding:22px 22px 24px;display:flex;flex-direction:column;gap:12px}
+.info h2{font-size:clamp(26px,4vw,34px);font-weight:900}
+.close{position:sticky;top:0;align-self:flex-end;margin:-8px -8px 0 0;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:900;font-size:18px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
+.kv div{background:var(--pinkbg);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700}
+.kv b{display:block;font:700 17px Rubik,sans-serif}
+.who{font-size:12px;font-weight:800;color:var(--pink)}.handle{font-size:14px;color:var(--pink);text-decoration:none}.more a{color:var(--pink);font-weight:800}
+.wp{font-size:12px;margin-top:6px;color:#2a7a5e}.wp b{font-weight:700}.wpn{font-size:12px;opacity:.75;margin:6px 0 0}
+.info h4{margin:4px 0 0;font:700 15px Rubik,sans-serif}
+.info ul{margin:0;padding-left:20px}
+.info p{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:800;text-decoration:none;border:2px solid var(--ink);background:var(--card);cursor:pointer;font-size:15px}
+.btn.main{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.src{font-size:13px;color:var(--soft)}
+.es{display:flex;flex-wrap:wrap;gap:6px}
+.es a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:12px;background:var(--pinkbg);color:var(--ink);font-weight:800;font-size:14px;text-decoration:none;border:2px solid transparent}
+.es a:hover{border-color:var(--pink)}
+.es a:first-child{background:#0e0e10;color:#fff;border-color:var(--pink)}
+.src a{color:inherit;overflow-wrap:anywhere}
+@media(max-width:640px){.sheet{grid-template-columns:1fr}.sheet .art{min-height:200px}.sheet .art svg{position:absolute;inset:0;height:100%}}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dn"><div class="sheet" id="sheet"></div></div>
+
+<style>
+footer{border-top:2px solid var(--line);font-size:14px;color:var(--soft)}
+footer p{margin:0 0 6px}
+</style>
+<footer class="band"><div class="wrap">
+  <p>Proyecto de fans que reúne vídeos de creadoras de TikTok (@pelusa.doll, @collectormood, @gio.dolls, @elit.dolls, @sahlarei, @rickylafesta y @diegaga_). Los vídeos y lo que cuentan en ellos son de sus autoras. Las ilustraciones son figuras genéricas; para ver la muñeca real usa "Ver en tienda" o "Buscar fotos" en cada ficha.</p>
+  <p>Monster High y Barbie son marcas de Mattel; Rainbow High, Bratz y Mirror Mi, de MGA Entertainment; Licca-chan, de Takara Tomy; KPop Demon Hunters, de Netflix; Once Upon a Zombie, de WowWee; Doll Haus of Dread, de Jakks Pacific; Wicked, de Universal Pictures; Playmobil, de Horst Brandstätter Group; L.O.L. Surprise! y Mermaze Mermaidz, de MGA; Disney es marca de The Walt Disney Company y DC Super Hero Girls, de DC.</p>
+</div></footer>
+
+<script>
+{
+const IG='https://www.instagram.com/pelusa.doll/';
+const TT='https://www.tiktok.com/@pelusa.doll/playlist/';
+const TV='https://www.tiktok.com/@pelusa.doll/video/';
+const D=[
+{id:'cleo-g1',n:'Cleo de Nile',b:'Monster High',l:'Primera ola (G1)',y:2010,ret:'Sin dato',now:'$51–136',v:136,st:'desc',hair:'#1b1410',dress:'#2ec4b6',skin:'#c99a62',
+ vid:IG+'reel/DCz3IWcuz7h/',say:'Un reto de "¿lo adivinaste?" con la Cleo original de G1.',
+ tips:['Usada pero completa ronda los $51–77; nueva en caja, $106–136.','Lo que más sube el precio es que conserve su mascota (la cobra Hissette) y los accesorios dorados.','En las sueltas de primera ola revisa gomas de la cadera, pegamento que asoma y pelo pegajoso.'],
+ where:['eBay','Wallapop','Vinted','Todocoleccion'],src:['https://doll-market-value.pages.dev/doll/cleo-market-price/signature-first-wave/basic-2010']},
+{id:'dracu-vh',n:'Draculaura Vampire Heart',b:'Monster High',l:'Coleccionista',y:2022,ret:'$40',now:'≈ $700',v:700,st:'desc',hair:'#16121a',dress:'#0d0b0f',skin:'#f3c7d6',
+ vid:IG+'reel/C-01hhnqtJz/',say:'Pelusa se arriesga con una de las piezas más deseadas de la marca.',
+ tips:['Salió el 1 de septiembre de 2022 a $40 y está agotada en la tienda de Mattel.','En StockX la última venta fue de unos $700 (527 £ en Reino Unido).','Imagina a Draculaura como Reina Vampira con un vestido de baile gótico negro.'],
+ where:['StockX','eBay','Vinted'],src:['https://stockx.com/mattel-monster-high-draculaura-vampire-heart-doll','https://shop.mattel.com/products/monster-high-draculaura-vampire-heart-doll-hrc14']},
+{id:'astranova',n:'Astranova',b:'Monster High',l:'Boo York, Boo York (G1)',y:2015,ret:'$44.99',now:'$110–225',v:225,st:'desc',hair:'#7b3fe4',dress:'#2a2f8f',skin:'#b9a3f0',
+ vid:IG+'reel/DDLDZlquZAR/',say:'La elige como su mejor compra de 2024.',
+ tips:['Venía con su base flotante (Floatation Station) por $44.99.','Completa y funcionando se ha vendido por unos 110 dólares canadienses; nueva en caja, hasta $225.','Ojo: muchas cajas llevan copyright de 2014 aunque llegó a las tiendas en 2015.'],
+ where:['eBay','Wallapop','Vinted'],src:['https://dollect.net/database/monster-high-generation-1-boo-york-boo-york-floatation-station-with-astranova/','https://www.ebay.de/itm/356599720874']},
+{id:'twyla-g3',n:'Twyla',b:'Monster High',l:'Generación 3',y:2022,ret:'$24.99',now:'$25–55',v:55,st:'tienda',hair:'#5fd0d6',dress:'#7a5cc2',skin:'#a9c6e8',
+ vid:IG+'reel/DN323p3UEbj/',say:'Las pone bajo luz ultravioleta para ver cómo brillan (y es su vídeo más visto, con más de 94.000 visualizaciones).',
+ tips:['Su primera muñeca salió en 2013 con la línea 13 Wishes; la versión G3 llegó con Creepover Party.','Fearbook Twyla salió en julio de 2024 a $24.99.','Curiosidad del vídeo: lo que brilla bajo la luz UV es lo blanco, como apuntaron sus seguidores.'],
+ where:['Amazon','Jugueterías','eBay'],src:['https://bleedingcool.com/collectibles/a-new-ghoul-joins-mattels-monster-high-line-with-twyla','https://dollect.net/database/monster-high-generation-3-fearbook-twyla/']},
+{id:'abbey-g3',n:'Abbey Bominable',b:'Monster High',l:'Generación 3',y:2023,ret:'$24.99',now:'≈ $38',v:38,st:'tienda',hair:'#f2f6ff',dress:'#9ad0ff',skin:'#d5e4ff',
+ vid:IG+'reel/C-BUAmmu5xQ/',say:'Compara la Abbey original con la nueva: ¿cuál es tu favorita?',
+ tips:['La hija del yeti llegó a G3 en julio de 2023 (línea Faboolous Friends).','Al salir costaba mucho encontrarla a precio de tienda.','Si te gusta la original, existe una reedición "Creeproduction" de la Abbey de G1.'],
+ where:['Amazon','Mattel Creations','Vinted'],src:['https://monsterhigh.fandom.com/wiki/Abbey_Bominable_(G3)/merchandise','https://www.toyboxphilosopher.com/search/label/G3%20Monster%20High']},
+{id:'catty-g3',n:'Catty Noir',b:'Monster High',l:'Generación 3',y:2024,ret:'Sin dato',now:'≈ $19',v:19,st:'tienda',hair:'#2a1630',dress:'#e8b4ff',skin:'#f0d6c4',
+ vid:IG+'reel/C9qKekCNoaf/',say:'Otra comparativa de generaciones, esta vez con Catty Noir.',
+ tips:['Su versión G3 llegó en 2024.','La edición Skulltimate Secrets Hauntlywood se ha visto por unos $19 en Walmart.'],
+ where:['Amazon','Jugueterías'],src:['https://mhcollector.com/category/series/generation-3/','https://www.walmart.com/ip/33944849']},
+{id:'venus-g3',n:'Venus McFlytrap',b:'Monster High',l:'Generación 3',y:2024,ret:'$24.99',now:'$25–30',v:30,st:'tienda',hair:'#ff4f9a',dress:'#3bbf4f',skin:'#8fd18a',
+ vid:IG+'reel/C-dqbEYtuO0/',say:'Cuenta que su cámara se vuelve loca con los colores de la Venus G3, que en persona no es así.',
+ tips:['Viene con su mascota planta Chewlian.','En 2025 hubo una Venus exclusiva del club de fans (Fang Club) a 59 £, que en reventa ronda los $95–100.'],
+ where:['Amazon','Jugueterías','Mattel Creations'],src:['https://www.target.com/p/-/A-89209097','https://creations.mattel.com/en-gb/products/monster-high-venus-mcflytrap-doll-hyv93']},
+{id:'jinafire-g3',n:'Jinafire Long',b:'Monster High',l:'Generación 3',y:2024,ret:'$29.99',now:'$30–32',v:32,st:'tienda',hair:'#13261f',dress:'#d93b2b',skin:'#c9e6a8',
+ vid:IG+'reel/C3OHq9mr8gx/',say:'Un detalle de la nueva Jinafire en el que casi nadie se había fijado.',
+ tips:['La dragona llegó a G3 en 2024.','La versión de 2026 cuesta $29.99 y la Skulltimate Secrets Oasis, $31.99.'],
+ where:['Amazon','Entertainment Earth','Jugueterías'],src:['https://mhcollector.com/category/series/generation-3/','https://www.entertainmentearth.com/s/monster-high/fashion-dolls/tp']},
+{id:'mh-proto',n:'Prototipo con pelo',b:'Monster High',l:'Prototipo',y:null,ret:'—',now:'Sin precio público',v:0,st:'desc',hair:'#8a6a52',dress:'#c9c2cc',skin:'#e6dccf',
+ vid:IG+'reel/DJhjmeko6oG/',say:'Pregunta si alguien más tiene esta muñeca prototipo con pelo.',
+ tips:['Los prototipos no se vendieron en tiendas, así que no hay precio de referencia.','Pieza para preguntar directamente a Pelusa: año, origen y cómo la consiguió.'],
+ where:['Foros de coleccionistas','eBay'],src:[]},
+{id:'licca-miku',n:'Licca-chan Hatsune Miku',b:'Licca-chan',l:'Colaboración Vocaloid',y:2026,ret:'$32.90',now:'$33 (2013: ≈ $159)',v:159,st:'tienda',hair:'#39c5bb',dress:'#3a3f47',skin:'#ffe1cf',
+ vid:IG+'reel/DgDVwmTo7H7/',say:'Le llega la Licca vestida de Hatsune Miku gracias a JP Fans, ¡y no se lo cree!',
+ tips:['Es la segunda Licca vestida de Miku: la primera salió en 2013 solo en Japón.','La nueva llegó a EE. UU. en agosto de 2026; en Hot Topic cuesta $32.90.','La de 2013, usada, se anuncia por unos $159.'],
+ where:['JP Fans (código en la bio de Pelusa)','Hot Topic','eBay'],src:['https://www.siliconera.com/hatsune-miku-and-pompompurin-licca-dolls-head-to-us/','https://www.hottopic.com/product/takara-tomy-licca-chan-hatsune-miku-doll/36931094.html','https://www.ebay.com/itm/375336983447']},
+{id:'amaya',n:'Amaya Raine',b:'Rainbow High',l:'Serie 2',y:2020,ret:'Sin dato',now:'$37–50',v:50,st:'desc',hair:'#ff6fb5',dress:'#7ad3ff',skin:'#f5d2bd',
+ vid:IG+'reel/DKF2ZoEI_3c/',say:'Celebra que Amaya "vuelve a brillar".',
+ tips:['La de la serie 2 (2020), nueva en caja, se mueve entre 29 £ y $50.','Es el personaje arcoíris de la marca y ha tenido muchas reediciones: Junior High, Fantastic Fashion…'],
+ where:['eBay','Vinted','Amazon (reediciones)'],src:['https://www.ebay.com/itm/276964765878','https://www.ebay.de/itm/126795710178']},
+{id:'mirrormi',n:'Mirror Mi',b:'Mirror Mi',l:'Primera colección',y:2026,ret:'$29.99',now:'$29.99',v:30,st:'tienda',hair:'#e64a3c',dress:'#ffd84a',skin:'#f5d2bd',
+ members:[
+ {n:'Akiko Kittyama',hair:'#1a1a1a',dress:'#ffb3d1'},
+ {n:'Luna Skye',hair:'#c9b8ff',dress:'#7d8fd8'},
+ {n:'Blaze Maxx',hair:'#e64a3c',dress:'#1a1a1a',tips:['La pelirroja rockera de la colección, a $29.99.']},
+ {n:'Amora Valentina',hair:'#7a2b2b',dress:'#ff4f7a'},
+ {n:'Shai Meadows',hair:'#fff1a8',dress:'#ffe066',tips:['Exclusiva de tienda en EE. UU.; su color es el amarillo limón.']},
+ {n:'Suki Goldpetal',hair:'#f2c14e',dress:'#ffb347',tips:['Exclusiva de tienda en EE. UU.; para algunos coleccionistas, el diseño más original de la línea.']}],
+ vid:IG+'p/DdByhMViJhq/',say:'Varias publicaciones en septiembre de 2026 dedicadas a la nueva marca.',
+ tips:['Marca nueva de MGA: cada muñeca representa una emoción y van a una academia de música.','Son 6: Akiko Kittyama, Luna Skye, Blaze Maxx, Amora Valentina, Shai Meadows y Suki Goldpetal.','Shai y Suki son exclusivas de Walmart y Target en EE. UU.'],
+ where:['Smyths Toys','Amazon','Jugueterías'],src:['https://www.smythstoys.com/uk/en-gb/brand/mirror-mi/mirrormi-fashion-doll-amora-valentina/p/259668','https://www.toyboxphilosopher.com/2026/07/mirror-mi-dolls-by-mga-entertainment.html']},
+{id:'frankie-g3',n:'Frankie Stein',b:'Monster High',l:'Generación 3',y:2022,ret:'$24.99',now:'$25–30',v:30,st:'tienda',hair:'#1a1a1a',dress:'#4b6cb7',skin:'#a8e6b4',
+ vid:IG+'reel/DfS2eEDgsA4/',say:'Cuenta algo raro que le ha pasado dos veces con Frankie (uno de sus vídeos con más "me gusta"). También tiene un "¿Team G1 o G3?".',
+ tips:['Las muñecas básicas de G3 salieron a $24.99; la versión de 2026 cuesta $29.99.','Su mascota es Watzie.','En G3 Frankie es el personaje más alto del grupo y Draculaura el más bajo.'],
+ where:['Amazon','Jugueterías'],src:['https://thetoyinsider.com/?p=92567','https://comicbook.com/gear/product-news/monster-high-class-of-2026-dolls-are-on-sale-now/','https://hobbydb.com/marketplaces/hobbydb/subjects/g3-collection-series']},
+{id:'lagoona-g3',n:'Lagoona Blue',b:'Monster High',l:'Generación 3',y:2022,ret:'$24.99',now:'$25–30',v:30,st:'tienda',hair:'#ffe066',dress:'#2fb3c8',skin:'#8fd3f4',
+ vid:IG+'reel/DfSwJ5-AlJU/',say:'La presenta como "mi bebé".',
+ tips:['Estuvo entre las cinco primeras de la vuelta de G3 junto a Draculaura, Clawdeen, Frankie y Cleo.','La de 2026 cuesta $29.99.','Su mascota en G3 es el pez Neptuna.'],
+ where:['Amazon','Jugueterías'],src:['https://thetoyinsider.com/?p=92567','https://comicbook.com/gear/product-news/monster-high-class-of-2026-dolls-are-on-sale-now/']},
+{id:'rochelle',n:'Rochelle Goyle',b:'Monster High',l:'Reedición Creeproduction',y:2012,ret:'$26.99',now:'$27–30',v:30,st:'tienda',hair:'#ff9ccf',dress:'#7d8fa8',skin:'#c9ced6',
+ vid:IG+'reel/DgDuGMQI4x7/',say:'Trae noticias de Monster High sobre Rochelle, uno de sus vídeos más guardados.',
+ tips:['Su primera muñeca salió a finales de marzo de 2012.','La reedición "Creeproduction" copia la original de 2012 e incluye a Roux, su grifo gárgola.','En 2023 los fans votaron su diseño en el primer Fang Vote; esa edición costó $90.'],
+ where:['Target','Smyths Toys','The Toy Shop'],src:['https://monsterhigh.fandom.com/wiki/Rochelle_Goyle_(G1)/merchandise','https://www.target.com/p/-/A-94855998','https://thenerdy.com/?p=450081']},
+{id:'elissabat',n:'Elissabat',b:'Monster High',l:'G1 y nueva versión',y:null,ret:'Sin dato',now:'$50–700 (G1)',v:700,st:'desc',hair:'#141018',dress:'#5b1a6e',skin:'#f1e4ef',
+ vid:IG+'reel/DfSKrbToCuq/',say:'Opina que a la nueva Elissabat le falta algo.',
+ tips:['Las de G1 son de las más cotizadas: la de Frights, Camera, Action! nueva en caja se anuncia por unos $290.','La gigante Frightfully Tall se mueve entre $300 y $700.'],
+ where:['eBay','Wallapop','Vinted'],src:['https://www.ebay.ca/itm/156950042325','https://www.ebay.com/p/2002561921']},
+{id:'twyla-sweet',n:'Twyla Sweet Screams',b:'Monster High',l:'Exclusiva Comic-Con 2025',y:2025,ret:'Sin dato',now:'≈ $160',v:160,st:'desc',hair:'#9fe3ff',dress:'#ff9ad5',skin:'#b6c9ec',
+ vid:IG+'reel/Df4qlFNIe-A/',say:'Avisa de que no pagues de más por ella.',
+ tips:['Fue exclusiva de la Comic-Con de San Diego 2025.','En Walmart (vendedores externos) ya se ha visto por casi $160.'],
+ where:['eBay','Vinted'],src:['https://www.walmart.com/ip/36690177']},
+{id:'krampus',n:'Skullector Krampus',b:'Monster High',l:'Skullector (coleccionista)',y:2026,ret:'Sin dato',now:'Preventa',v:90,st:'tienda',hair:'#2a1a12',dress:'#7a1010',skin:'#d8c7b5',
+ vid:IG+'reel/Df-P2G4o2_1/',say:'Pregunta a sus seguidores si se la comprarán.',
+ tips:['Todo el stock fue primero para los socios del Fang Club el 3 de diciembre; si se agotaba, la venta pública del 4 pasaba a preventa con envío en otoño de 2027.','Es una de las tres Skullector de terror de 2026, junto a Michael Myers y Oogie Boogie.','Michael Myers costaba $70 y se agotó; sellada empieza en unos $118 en eBay.'],
+ where:['Mattel Creations'],src:['https://hauntedattractionnetwork.com/monster-high-skullector-horror-dolls-2026/']},
+{id:'moonspell',n:'Moonspell Magic',b:'Monster High',l:'Línea de brujas',y:2026,ret:'≈ $31',now:'$31–35',v:35,st:'tienda',hair:'#ff7ab6',dress:'#6a3fb5',skin:'#f3d3c0',
+ members:[
+ {n:'Carina Song',hair:'#ff8fc8',dress:'#ff4fa3',tips:['Bruja del amor: prepara perfumes mágicos que mejoran el ánimo. Trae frasco de perfume, libro de hechizos y espejo lunar.']},
+ {n:'Willow Thorne',hair:'#5a8f3c',dress:'#2f6b3a',tips:['Bruja de la naturaleza, con magia curativa de plantas.']},
+ {n:'Rae Lumina',hair:'#ffcf3f',dress:'#ff8a00',tips:['Bruja del sol. En Reino Unido salió el 27 de agosto de 2026 a 29,99 £.']},
+ {n:'Layla Stone',hair:'#b48cff',dress:'#5b3fa8',tips:['Bruja de los cristales. En EE. UU. fue exclusiva de Walmart.']},
+ {n:'Claire de Luna',hair:'#d9e4ff',dress:'#2a2f6b',tips:['Bruja vidente.']}],
+ vid:IG+'reel/DgD32xZAaC6/',say:'Defiende que estas brujas no son flor de un día.',
+ tips:['Spin-off de Monster High presentado en la Toy Fair de Nueva York de 2026.','Son cinco brujas: Carina Song (amor), Willow Thorne (naturaleza), Rae Lumina (sol), Layla Stone (cristales) y Claire de Luna (videncia).','Cada una trae un caldero: al añadir agua aparece un collar amuleto.'],
+ where:['Amazon','Entertainment Earth','HMV'],src:['https://toybook.com/?p=639559','https://www.bsckids.com/2026/02/fall-under-the-spell-of-monster-highs-new-series-moonspell-magic','https://hmv.com/store/pop-culture/toys/rae-lumina-moonspell-magic-by-monster-high-mattel']},
+{id:'selfscare',n:'Self-Scare Secrets',b:'Monster High',l:'Muñeca sorpresa',y:2026,ret:'$22.99',now:'≈ $22',v:23,st:'tienda',hair:'#ffe066',dress:'#9ad0ff',skin:'#8fd3f4',
+ vid:IG+'reel/DfaWjJzgoH4/',say:'Las enseña y confiesa que necesita ya a la Lagoona.',
+ tips:['Cada caja trae la muñeca y 13 sorpresas en bolsitas para rutinas de cuidado.','Hay Draculaura, Venus, Abbey y más personajes.'],
+ where:['Amazon','Walmart','Target'],src:['https://www.target.com/p/-/A-94787990','https://www.entertainmentearth.com/s/monster-high/fashion-dolls/tp']},
+{id:'buried',n:'Buried Secrets',b:'Monster High',l:'Muñeca misterio',y:2026,ret:'≈ $17',now:'≈ $17',v:17,st:'tienda',hair:'#2a2a2a',dress:'#d9c08a',skin:'#e6d8c3',
+ vid:IG+'reel/DgNl1QhoGug/',say:'"Hay gente que no aprende": su opinión sobre las cajas misterio.',
+ tips:['Abres un sarcófago y no sabes qué personaje te toca.','Hay varias olas: Cozy Creepover, clase de baile, playa, baloncesto…'],
+ where:['Amazon','Walmart','Target'],src:['https://www.target.com/p/-/A-92157770','https://shop.mattel.com/products/monster-high-buried-secrets-assortment-hyv64']},
+{id:'elle-woods',n:'Elle Woods (Una rubia muy legal)',b:'Barbie',l:'Barbie Signature',y:2026,ret:'Sin dato',now:'2003: $45–60',v:60,st:'tienda',hair:'#ffe28a',dress:'#ff6fae',skin:'#ffd9c2',
+ vid:IG+'reel/DgazAo4gJqO/',say:'Pregunta si te parece un acierto.',
+ tips:['Celebra los 25 años de la película y la viste con el conjunto rosa de su llegada a Harvard.','Ya hubo una Barbie de Elle Woods en 2003 para la segunda película; hoy se anuncia por $45–60.'],
+ where:['Mattel Creations','eBay (la de 2003)'],src:['https://philstarlife.com/amp/article/878782-elle-woods-gets-a-barbie-doll','https://www.ebay.com/p/80159338']},
+{id:'ballet',n:'Barbie Ballet Wishes',b:'Barbie',l:'Barbie Signature',y:2025,ret:'$30',now:'$27–62',v:62,st:'tienda',hair:'#ffe9a8',dress:'#ffb3d1',skin:'#ffdcc8',
+ vid:IG+'reel/DfnIHn6g8Hf/',say:'Debate con sus seguidores si exageran o tienen razón con la nueva bailarina.',
+ tips:['La de 2025 salió a $30 con la cara "Odile" de boca abierta y el cuerpo de bailarina.','Trae soporte y certificado de autenticidad.','Precintadas se ven en eBay entre unos $39 y $62.'],
+ where:['Mattel Creations','Amazon','eBay'],src:['https://dollect.net/database/barbie-2025-ballet-wishes-doll/','https://www.ebay.com/itm/256817856465']},
+{id:'bratz-lisa',n:'Bratz x Lisa',b:'Bratz',l:'Coleccionista',y:2026,ret:'$75',now:'$75',v:75,st:'tienda',hair:'#1a1a1a',dress:'#c0c6cf',skin:'#f4d7c2',
+ vid:IG+'reel/DfssJzvAwk0/',say:'Pregunta qué os parece la Bratz de Lisa (BLACKPINK).',
+ tips:['Trae dos conjuntos: el del vídeo ROCKSTAR y uno de The White Lotus.','Hay también una caja sorpresa de llaveros Bratziez x Lisa a $30.'],
+ where:['Bratz.com','Grandes tiendas'],src:['https://www.businesstoday.com.my/2026/11/18/bratz-reimagines-lisas-rockstar-era-in-new-collector-doll/','https://www.licenseglobal.com/toys-games/blackpink-lisa-is-now-a-bratz-doll']},
+{id:'rumi',n:'Rumi (KPop Demon Hunters)',b:'KPop Demon Hunters',l:'Mattel',y:2026,ret:'$26.99',now:'$27–54',v:54,st:'tienda',hair:'#5b3fa8',dress:'#ffd23f',skin:'#f3d0b8',
+ vid:IG+'reel/DfiG4aJo1Ek/',say:'Su vídeo más viral (más de 20.000 "me gusta"): ¿es exagerada con su decepción?',
+ tips:['La normal ("How It\'s Done") cuesta $26.99; la Deluxe de batalla, $54; la que canta Golden, unos $33.','La chaqueta amarilla se quita y deja ver sus marcas de demonio.'],
+ where:['Amazon','Mattel Creations','Jugueterías'],src:['https://bleedingcool.com/collectibles/take-down-demons-with-mattels-kpop-demon-hunters-rumi-doll/','https://www.merca20.com/kpop-demon-hunters-deluxe-rumi-doll-how-much-it-costs-and-where-to-buy-it/','https://respawn.outlookindia.com/pop-culture/pop-culture-news/mattels-kpop-demon-hunters-doll-lines-price-shipping-and-more']},
+{id:'jinu',n:'Jinu (Saja Boys)',b:'KPop Demon Hunters',l:'Mattel',y:2026,ret:'$27',now:'$27',v:27,st:'tienda',hair:'#16121a',dress:'#2b2b38',skin:'#f0d6c4',
+ vid:IG+'reel/DgLQKhQodpZ/',say:'Pide opinión sobre el muñeco de Jinu.',
+ tips:['Forma parte de la gama básica junto a Mira, Rumi y Zoey, a unos $27 cada uno.'],
+ where:['Amazon','Jugueterías'],src:['https://respawn.outlookindia.com/pop-culture/pop-culture-news/kpop-demon-hunters-x-mattel-every-licensed-product-listed']},
+{id:'ouaz',n:'Once Upon a Zombie',b:'Once Upon a Zombie',l:'Princesas zombi (WowWee)',y:2013,ret:'$20',now:'Variable',v:30,st:'desc',hair:'#d94b3a',dress:'#7b2d3a',skin:'#a9b8c4',
+ members:[
+ {n:'Sirenita zombi',hair:'#d94b3a',dress:'#2fa39a'},
+ {n:'Bella Durmiente zombi',hair:'#e8c46a',dress:'#c77dff'},
+ {n:'Bella zombi',hair:'#b5322a',dress:'#a11d2b',tips:['Muy distinta a la de Disney: vestido rojo, ojos verdes y pelo rojo.']},
+ {n:'Cenicienta zombi',hair:'#f2d16b',dress:'#8fb8e8'},
+ {n:'Rapunzel zombi',hair:'#f5d76e',dress:'#9b6bd6'},
+ {n:'Blancanieves zombi',hair:'#141414',dress:'#2a4b8d'}],
+ vid:IG+'reel/Df2d8W6IZIo/',say:'Pregunta si las conocías: princesas de cuento convertidas en zombis.',
+ tips:['La serie tenía seis: Sirenita, Bella Durmiente, Bella, Cenicienta, Rapunzel y Blancanieves.','En la tienda de WowWee costaban $20.','Llevan ojos de cristal incrustados en lugar de pintados.'],
+ where:['eBay','Wallapop','Vinted'],src:['https://www.toyboxphilosopher.com/2013/10/once-upon-zombie-rapunzel-doll-by-wowwee.html','https://ephralon.de/en/puppen-und-figuren/wer-ist-wer-minilexikon/94-once-upon-a-zombie','https://www.culturehoney.com/a-little-princess-and-a-little-zombie-once-upon-a-zombie-dolls/']},
+{id:'lulu-elf',n:'The Lulu Elf Story Gen2',b:'Lulu Elf Story',l:'Awakening (caja sorpresa)',y:2026,ret:'Sin dato',now:'Sin dato',v:0,st:'tienda',hair:'#e8e2f7',dress:'#5fa37a',skin:'#fbe3d6',
+ vid:IG+'reel/DgnsZyRgHx1/',say:'Spoiler de la segunda serie Awakening, que le parecen divinas.',
+ tips:['Se venden en cajas sorpresa: puedes repetir personaje.','Algunas de la serie: Skybone Wolf, Cross Sakura, Spider Star Girl y la secreta Eternal Red Night.'],
+ where:['Otaku Mode','Tiendas de blind box'],src:['https://otakumode.com/shop/6a0ba7da423d1e002370e413/The-Lulu-Elf-Story-Gen2-Awakening-Nature-Series-Trading-Doll-Box-Set']},
+{id:'haunt-couture',n:'Haunt Couture',b:'Monster High',l:'Coleccionista premium',y:2022,ret:'$79.99',now:'Sin dato',v:80,st:'desc',hair:'#1b1410',dress:'#e8e1f0',skin:'#a8e6b4',
+ vid:TT+'Unboxing%20mu%C3%B1ecas%F0%9F%91%AF%E2%80%8D%E2%99%80-7083833410556267270',say:'En su lista de unboxing de TikTok pregunta cuál es tu Haunt Couture favorita, abre la Lagoona y avisa de que la Cleo le vino "wonky".',
+ tips:['Versiones de pasarela de alta costura de los personajes principales.','Frankie, Clawdeen y Draculaura fueron el primer trío lanzado desde 2018, a $79.99 cada una.','Después llegaron Cleo de Nile y Lagoona Blue.'],
+ where:['eBay','Vinted','Wallapop'],src:['https://thetoyinsider.com/?p=86012','https://Www.wikipedia.org/wiki/Monster_High']},
+{id:'reel-drama',n:'Reel Drama',b:'Monster High',l:'Blanco y negro',y:null,ret:'$24.99',now:'$25–55',v:55,st:'desc',hair:'#2a2a2a',dress:'#8a8a8a',skin:'#d0d0d0',
+ vid:TT+'Unboxing%20mu%C3%B1ecas%F0%9F%91%AF%E2%80%8D%E2%99%80-7083833410556267270',say:'Pregunta a sus seguidores si consiguieron alguna Reel Drama.',
+ tips:['Personajes en blanco y negro, como en las películas clásicas de terror, y vienen con pósteres.','La Lagoona Reel Drama salía a $24.99 en Target.','La Draculaura se agotó tan rápido que tuvo reposición.'],
+ where:['Target','Walmart','eBay'],src:['https://www.target.com/p/-/A-84805648','https://comicbook.com/gear/news/monster-high-drops-a-huge-collection-of-new-dolls']},
+{id:'shadow-high',n:'Shadow High',b:'Rainbow High',l:'Serie 1',y:2022,ret:'$29.99',now:'$17–23',v:30,st:'desc',hair:'#d9d9d9',dress:'#3a3a3a',skin:'#e8d6cc',
+ members:[
+ {n:'Natasha Zima',hair:'#f4f4f4',dress:'#c0c6cf',tips:['Pelo blanco y conjunto blanco y plateado.']},
+ {n:'Heather Grayson',hair:'#3a3a3a',dress:'#ffffff',tips:['Pelo y ropa en blanco y negro.']},
+ {n:'Ash Silverstone',hair:'#9aa0a6',dress:'#5f6368'},
+ {n:'Nicole Steel',hair:'#6b6b6b',dress:'#2a2a2a'},
+ {n:'Luna Madison',hair:'#b0b0b0',dress:'#8a8a8a',tips:['Pelo gris y conjunto metalizado.']},
+ {n:'Shanelle Onyx',hair:'#111111',dress:'#4a4a4a',tips:['Pelo negro. Es la que enlaza la tienda oficial de MGA.']}],
+ vid:TT+'Unboxing%20mu%C3%B1ecas%F0%9F%91%AF%E2%80%8D%E2%99%80-7083833410556267270',say:'Pregunta si pensáis comprar alguna de Shadow High.',
+ tips:['Es la escuela rival de Rainbow High: todo en escala de grises con brillos iridiscentes y toques de arcoíris.','La serie 1 (abril de 2022) tenía seis: Natasha Zima, Heather Grayson, Ash Silverstone, Nicole Steel, Luna Madison y Shanelle Onyx.','En oferta se han visto entre $17 y $23.'],
+ where:['Smyths Toys','Amazon','Vinted'],src:['https://shop.mgae.com/products/rainbow-high-top-secret-doll-oy','https://toywiz.com/shadow-high-series-1-heather-grayson-fashion-doll/','https://www.walmart.com/ip/238493293']},
+{id:'lol-omg',n:'L.O.L. Surprise! O.M.G.',b:'L.O.L. Surprise!',l:'Muñecas fashion',y:2019,ret:'$16–40',now:'$16–40',v:40,st:'tienda',hair:'#ff4fa3',dress:'#ffd84a',skin:'#f5d2bd',
+ vid:TT+'Unboxing%20mu%C3%B1ecas%F0%9F%91%AF%E2%80%8D%E2%99%80-7083833410556267270',say:'Dice que una de las nuevas OMG es de lo mejor que han sacado en mucho tiempo, y pregunta cuáles son vuestras favoritas.',
+ tips:['Hay versiones sencillas desde unos $16 y ediciones con 20 sorpresas que rondan los $40.','Hay colaboraciones como las Supernenas (Powerpuff Girls).'],
+ where:['Amazon','Jugueterías','Vinted'],src:['https://www.walmart.com/c/kp/omg!']},
+{id:'mermaze',n:'Mermaze Mermaidz Color Change',b:'Mermaze Mermaidz',l:'Sirenas',y:2021,ret:'$32.99',now:'$17–46',v:46,st:'desc',hair:'#9b5de5',dress:'#2fb3c8',skin:'#f5d2bd',
+ members:[
+ {n:'Kishiko',hair:'#ffb3d1',dress:'#9be7c4',tips:['En agua fría la cola pasa de rosa pastel y verde agua a rosa intenso nacarado.']},
+ {n:'Shellnelle',hair:'#ff9a76',dress:'#ff7f6e',tips:['En agua fría la cola pasa de coral a azul verdoso.']},
+ {n:'Riviera',hair:'#2a4b8d',dress:'#1f3a7a',tips:['En agua caliente la cola pasa de azul metálico oscuro a turquesa.']},
+ {n:'Jordie',hair:'#1a1a1a',dress:'#555555',tips:['En agua caliente pasa de negro a gris, y en fría salen rayas rosa coral.']},
+ {n:'Harmonique',hair:'#c77dff',dress:'#9b5de5',tips:['En agua caliente la cola pasa de morado y rosa metálico a plateado cromado.']}],
+ vid:TT+'Unboxing%20mu%C3%B1ecas%F0%9F%91%AF%E2%80%8D%E2%99%80-7083833410556267270',say:'Reta a sus seguidores a enseñarle una sirena más loca que esta.',
+ tips:['La cola cambia de color al meterla en agua fría o caliente.','Son cinco: Kishiko, Shellnelle, Riviera, Jordie y Harmonique.','Ojo: el pelo puede no quedar igual después de mojarlo.'],
+ where:['Amazon','Smyths Toys','Vinted'],src:['https://www.target.com/p/-/A-83928859','https://www.walmart.com/ip/893170213']},
+{id:'dia-muertos',n:'Barbie Día de Muertos 2022',b:'Barbie',l:'Barbie Signature',y:2022,ret:'$80',now:'$73–89',v:89,st:'desc',hair:'#1a1a1a',dress:'#6a2c91',skin:'#d9a57c',
+ vid:TT+'Barbie%20%F0%9F%92%85-7144815579290979077',say:'Varios vídeos en su lista de Barbie sobre las Día de Muertos: cuál os gusta y cuánto le gustaría tenerlas todas.',
+ tips:['Salió el 8 de septiembre de 2022 a $80, diseñada por Javier Meabe.','Lleva un vestido morado con calaveras y corona de flores de cempasúchil.','Ese año hubo también un Ken charro y una Barbie del diseñador mexicano Benito Santos ($100).'],
+ where:['Mattel Creations','eBay','Vinted'],src:['https://creations.mattel.com/en-ca/products/2022-barbie-dia-de-muertos-doll-hby09','https://www.scarymommy.com/entertainment/2022-barbie-dia-de-muerto-dolls','https://www.walmart.com/ip/Barbie-2021-Dia-De-Muertos-Doll-11-5-in-Wearing-Embroidered-Dress-Calavera-Face-Paint/563533743']},
+{id:'mark-ryden',n:'Barbie x Mark Ryden',b:'Barbie',l:'Colaboración de artista',y:2022,ret:'$150–500',now:'$280–524 (Bee)',v:524,st:'desc',hair:'#ffe9a8',dress:'#ff8fc8',skin:'#ffe0d0',
+ vid:TT+'Barbie%20%F0%9F%92%85-7144815579290979077',say:'Habla de "el precio del arte" con las Barbie del pintor Mark Ryden.',
+ tips:['Salieron el 18 de noviembre de 2022: Pink Pop a $350, Barbie Bee a $150 y el set Surrealist Ball a $500.','La Bee se ha revendido entre $280 y $524.','La Pink Pop trae un yak, una maceta sonriente y un bolso de "carne marmolada".'],
+ where:['StockX','eBay'],src:['https://stockx.com/mattel-creations-pink-pop-barbie-mark-ryden-x-barbie-doll','https://stockx.com/mattel-creations-barbie-bee-mark-ryden-x-barbie-doll','https://news.artnet.com/art-world/mark-ryden-x-barbie-kasmin-2207144/amp-page']},
+{id:'alice',n:'Alicia en el País de las Maravillas',b:'Disney (Mattel)',l:'Disney Collector',y:2023,ret:'$100',now:'$128–150',v:150,st:'desc',hair:'#ffe066',dress:'#6fb7ff',skin:'#ffe0d0',
+ vid:TT+'Disney-7270197870291749665',say:'En su lista de Disney comenta la Alicia de Mattel Creations, que no se esperaba.',
+ tips:['Recrea la escena en la que Alicia crece tanto que no cabe en la casa del Conejo Blanco: lleva la casa encima.','Salió a $100 en Mattel Creations por el centenario de Disney.','Nueva en caja se vende por $128–150.'],
+ where:['Mattel Creations','eBay'],src:['https://www.laughingplace.com/w/news/2023/06/30/disney100-mattel-creations-alice-in-wonderland-doll/','https://ebay.com/itm/256469041369']},
+{id:'bratziez',n:'Bratziez',b:'Bratz',l:'Peluches sorpresa',y:2025,ret:'$25',now:'$45–80',v:80,st:'tienda',hair:'#ffcc33',dress:'#ff4fa3',skin:'#f5d2bd',
+ vid:TT+'Bratz%20%F0%9F%92%8B-7581913769443003158',say:'Unboxings de Bratziez, trucos para conseguirlas y su mala suerte con las cajas; recomienda reservarlas en Fantasía Personajes.',
+ tips:['Peluches llavero en caja sorpresa con un clip en forma de labios.','La serie Iconz salió el 26 de noviembre de 2025 a $25 y en reventa ha llegado a $61–80.'],
+ where:['Fantasía Personajes','Bratz.com','Target'],src:['https://stockx.com/bratz-bratziez-iconz-seriez-plush-keychain-single-blind-box','https://www.target.com/p/-/A-94920533']},
+{id:'bratz-tyla',n:'Bratz x Tyla',b:'Bratz',l:'Coleccionista',y:2026,ret:'Sin dato',now:'≈ 104 AUD',v:70,st:'tienda',hair:'#2a1a12',dress:'#ff6b35',skin:'#8d5524',
+ vid:TT+'Bratz%20%F0%9F%92%8B-7581913769443003158',say:'Pregunta si os gusta la muñeca de Tyla.',
+ tips:['Tyla es la primera artista africana con muñeca oficial de la línea Celebrity Collector de Bratz.','Se presentó el 24 de julio de 2026 en FAO Schwarz (Nueva York).','Comparte línea con Kylie Jenner y Karol G.'],
+ where:['Bratz.com','eBay'],src:['https://bookingagentinfo.com/news/tyla-unveils-official-bratz-collector-doll/','https://www.kmart.com.au/product/bratz-x-tyla-collector-doll-110251693/']},
+{id:'wildchildz',n:'Ping (edición limitada)',b:'Wild Childz',l:'Primera muñeca de la marca',y:2026,ret:'$32.94',now:'En preventa',v:33,st:'reserva',hair:'#141414',dress:'#e8e8e8',skin:'#f4dccb',
+ vid:TV+'7632644061870034198',say:'Ha subido varios vídeos sobre Wild Childz y dice que es solo su opinión: no termina de fiarse ("quizás soy yo que soy desconfiada"). Después subió uno "sentadita esperando" a que lleguen.',
+ tips:['Wild Childz es una marca de Dreamcleod que llevaba años anunciándose sin llegar a vender muñecas.','Ping, una chica panda, fue la primera que se puso a la venta: el 25 de abril de 2026 en su web, por $32.94, y se agotó en unos 4 minutos.','Esa edición trae un segundo conjunto, corbata, bolso, pestañas y peana. Más adelante saldrá una versión normal en Walmart.','Los envíos se retrasaron: primero se dijo julio-agosto y luego otoño-invierno de 2026.'],
+ where:['wildchildz.com (preventa)','Walmart (más adelante, versión normal)'],src:['https://dollect.net/database/wild-childz-limited-edition-ping/','https://www.youloveit.com/dolls/5304-wild-childz-ping-doll.html']},
+{id:'mythcove',n:'Minty Poem of Feathers',b:'Come4Free (Mythcove)',l:'BJD caja sorpresa 1/6',y:null,ret:'≈ $43–48 por caja',now:'$43–48 (set de 4: ≈ $192)',v:48,st:'tienda',hair:'#bfe8d8',dress:'#f3f0ff',skin:'#fbe6dc',
+ vid:TV+'7714418931422891266',say:'Las recomienda por la relación calidad-precio ("enséñame una muñeca que tenga lo mismo por este precio") y dice que son ideales para regalar. En la tienda de Mythcove tiene el código pelusa para un 10 % de descuento.',
+ tips:['Son muñecas articuladas de unos 22 cm que se venden en caja sorpresa: no sabes cuál te toca.','La serie tiene 4 muñecas normales y una secreta, Serena, que sale 1 de cada 72 cajas.','Llevan plumas y ropa de tela; están hechas de PVC y ABS.'],
+ where:['mythcove (enlace en la bio de Pelusa)','kikagoods.com'],src:['https://www.kikagoods.com/products/minty-poem-of-feathers-series-special-1-6-action-figure-bjd-blind-box','https://toybeta.com/products/minty-poem-of-feathers-series-bjd-blind-box']},
+{id:'evelynna',n:'Evelynna Doppleganger',b:'Neo Eden Toys',l:'MJD caja sorpresa',y:2026,ret:'$32.99 por caja',now:'$25–33 (set de 6: ≈ $198)',v:33,st:'tienda',hair:'#2a1a2e',dress:'#b0123a',skin:'#f6e1d6',
+ vid:TV+'7665801426743856406',say:'No se cree que valgan tan poco y avisa de que vienen con sorpresa. Kikagoods se las mandó para reseñar, pero dice que su opinión es sincera; tiene el código pelusadoll10 para un 10 % en Kikagoods.',
+ tips:['MJD quiere decir muñeca con articulaciones mecánicas: aguantan mejor la postura que las BJD de gomas.','La serie tiene 6 muñecas normales y una oculta, Killer Blizzard, que sale 1 de cada 96 cajas.','Miden unos 18 cm.','Neo Eden tiene más series en Kikagoods, como Angel & Demon (Light Nightmare Twins).'],
+ where:['kikagoods.com','Tiendas de figuras importadas'],src:['https://www.kikagoods.com/products/eve-lynna-dual-killer-series-action-figure-mjd-blind-box','https://makotomarket.com/products/neo-eden-toys-evelynna-doppleganger-series-mjd-action-blind-box']},
+{id:'sk-mcr',n:'Skullector My Chemical Romance',b:'Monster High',l:'Skullector (sin confirmar)',y:2026,ret:'Sin confirmar',now:'Sin confirmar',v:0,st:'rumor',hair:'#141414',dress:'#1a1a1a',skin:'#f1f1f1',
+ vid:TV+'7596391602168581379',say:'Es el lanzamiento que más ilusión le hace, y le ha dedicado más vídeos con #skullectorMCR.',
+ tips:['Todavía es un rumor: en los planes de 2026 de Monster High apareció un producto llamado "Monster High MCR", pero Mattel no lo ha confirmado.','Los fans creen que estará inspirada en The Black Parade, el disco que cumplió 20 años en 2026.','Si sale, irá en la línea Skullector, la de coleccionista de Monster High.'],
+ where:['Mattel Creations (si se confirma)'],src:['https://www.youloveit.com/dolls/5013-my-chemical-romance-monster-high-skullector-doll-2026.html','https://x.com/SeeingMount/status/1993495151960821879']},
+{id:'sk-myers',cr:'gio.dolls',n:'Skullector Michael Myers',b:'Monster High',l:'Skullector (Halloween II)',y:2026,ret:'$70',now:'Agotada en Mattel Creations',v:70,st:'desc',hair:'#3a2a1e',dress:'#2f3a4a',skin:'#f1f1f1',
+ vid:'https://www.tiktok.com/@gio.dolls/video/7698090700465900820',say:'Gio enseña que ya le ha llegado y dice que la adora con todo su corazón.',
+ tips:['Está inspirada en Michael Myers de la película Halloween II.','Mattel la presentó en la Comic-Con de San Diego de julio de 2026 por $70.','Se agotó en Mattel Creations, igual que la de Oogie Boogie.'],
+ where:['Mattel Creations (agotada)','eBay','Wallapop'],src:['https://hauntedattractionnetwork.com/monster-high-skullector-horror-dolls-2026/']},
+{id:'wednesday-raven',cr:'gio.dolls',n:"Rave'N Wednesday",b:'Monster High',l:'Skullector x Wednesday (Netflix)',y:2024,ret:'$65',now:'$45–70',v:70,st:'tienda',hair:'#141414',dress:'#1a1a1a',skin:'#f1ece6',
+ vid:'https://www.tiktok.com/@gio.dolls/video/7688579593514798357',say:'Gio hace el unboxing de la Skullector de Merlina y pregunta a sus seguidores qué les parece.',
+ tips:['Lleva el vestido negro del famoso baile de la serie de Netflix.','Es la más cara del trío: Wednesday con uniforme de Nevermore y Enid salieron a $40 cada una.','Mide 10,5 pulgadas (unos 27 cm), como el resto de Monster High.'],
+ where:['Walmart','Amazon','Wallapop'],src:['https://bloody-disgusting.com/toys/3826834/netflix-series-wednesday-starring-jenna-ortega-gets-three-official-monster-high-dolls/','https://comicbook.com/horror/news/monster-high-wednesday-dolls-are-now-available-to-order-online']},
+{id:'dawn-dance',cr:'gio.dolls',n:'Dawn of the Dance',b:'Monster High',l:'Reedición Creeproduction',y:2026,ret:'$33',now:'$33–40',v:40,st:'tienda',hair:'#16121a',dress:'#ff5fa2',skin:'#f3c7d6',
+ members:[
+  {n:'Draculaura',hair:'#16121a',dress:'#ff5fa2',skin:'#f3c7d6',vid:'https://www.tiktok.com/@gio.dolls/video/7708921888696798516',say:'A Gio le parece una muñeca preciosa, con un diseño muy bonito.'},
+  {n:'Lagoona Blue',hair:'#f2d16b',dress:'#2fb3c8',skin:'#8fd6c8',vid:'https://www.tiktok.com/@gio.dolls/video/7716362509107645717',say:'Gio hace el unboxing de Lagoona en tono de broma.'}],
+ vid:'https://www.tiktok.com/@gio.dolls',say:'',
+ tips:['Vuelven las muñecas del baile Dawn of the Dance, que salieron por primera vez en 2010.','Mattel las relanzó el 1 de octubre de 2026 por $33 cada una; en otras tiendas cuestan $39.99.','Cada caja trae bolso, iCoffin, cepillo, invitación, dos fotos y peana.','También hay Frankie, Clawdeen y Cleo.'],
+ where:['Mattel Creations','Entertainment Earth','Wallapop'],src:['https://legalunitedstates.com/monster-high-dawn-of-the-dance/','https://www.entertainmentearth.com/product/mh-dawn-of-the-dance-creeproduction-draculaura-doll/mtjmg89r']},
+{id:'janis',cr:'gio.dolls',n:'Janis (Spring Fling)',b:'Bratz',l:'Bratz x Mean Girls',y:2025,ret:'$70',now:'$50–110',v:110,st:'tienda',hair:'#1a1a1a',dress:'#3a3a5a',skin:'#f4dccb',
+ vid:'https://www.tiktok.com/@gio.dolls/video/7686324087559441685',say:'Gio hace el unboxing de Janis, de la colección de Bratz con Chicas Malas.',
+ tips:['Es la segunda colección de Bratz con Chicas Malas: la primera (2024) traía a Cady, Regina, Gretchen y Karen.','Es la primera vez que Janis sale como Bratz.','Salió a la venta el 16 de octubre de 2025, después de Regina y antes de Cady.','Trae corona, barrita Kalteen, cuaderno de dibujo y dos conjuntos.'],
+ where:['Walmart','Amazon','Wallapop'],src:['https://www.spielwarenmesse.de/en/mag/toy-market-news/bratz-and-mean-girls-clique-up-for-a-spring-fling-collection/','https://toywiz.com/bratz-x-mean-girls-spring-fling-janis-fashion-doll/']},
+{id:'totally-hair',cr:'collectormood',n:'Totally Hair Whitney',b:'Barbie',l:'Totally Hair (1992)',y:1992,ret:'≈ $12 (la Barbie)',now:'$100–200 (Barbie nueva en caja)',v:200,st:'desc',hair:'#3a2418',dress:'#ff4fa3',skin:'#c99a62',
+ vid:'https://www.tiktok.com/@collectormood/video/7707664505156799777',say:'A Marina le parece perfecta y está feliz de tener por fin una.',
+ tips:['Totally Hair es la Barbie más vendida de la historia: más de 10 millones en todo el mundo.','Tenía el pelo más largo de cualquier Barbie, casi 27 cm, hasta los pies.','La línea incluía a Barbie, Ken, Skipper, Courtney y Whitney, la amiga de Barbie.','En 2017 salió una reedición por su 25 aniversario.'],
+ where:['Wallapop','eBay','Todocolección'],src:['https://en.wikipedia.org/wiki/Totally_Hair_Barbie','https://www.barbiemedia.com/about-barbie/history/1990s.html']},
+{id:'yasmin-holidayz',cr:'collectormood',n:'Yasmin Holidayz Enchanted Eveningz',b:'Bratz',l:'Holidayz 2026 (coleccionista)',y:2026,ret:'$50',now:'$50',v:50,st:'tienda',hair:'#3a2418',dress:'#2f6b4a',skin:'#d9a57c',
+ vid:'https://www.tiktok.com/@collectormood/video/7717302095128399106',say:'Marina dice que en persona es todavía más bonita.',
+ tips:['Es la Bratz de Navidad de 2026: salió el 20 de noviembre de 2026.','Lleva un vestido largo verde con rosas, coleta alta y labios rojo ciruela.','Viene en una caja redonda con ventana, pensada para tenerla expuesta.','El año pasado la de Navidad fue Cloe (Frosty Nightz).'],
+ where:['bratz.com','Amazon','Wallapop'],src:['https://www.bratz.com/products/bratz-holidayz-enchanted-eveningz-yasmin-collector-doll','https://bratz.fandom.com/wiki/Holidayz_Enchanted_Eveningz']},
+{id:'jewel-mermaid',cr:'collectormood',n:'Jewel Hair Mermaid (afroamericana)',b:'Barbie',l:'Jewel Hair Mermaid (1995)',y:1995,ret:'Sin dato',now:'$175–225 (nueva en caja)',v:225,st:'desc',hair:'#1a1210',dress:'#d4a017',skin:'#8a5a3b',
+ vid:'https://www.tiktok.com/@collectormood/video/7713678260952911126',say:'Para Marina es una de las Barbies que más deseaba de pequeña.',
+ tips:['Barbie sirena de 1995 con el pelo larguísimo y joyas para decorarlo.','La versión afroamericana (n.º 14587) es la más buscada: nueva en caja se vende por unos $175–225.','La rubia (n.º 14586) es mucho más fácil de encontrar: nueva ronda $60–90.','En la misma línea salieron Teresa y Midge.'],
+ where:['eBay','Wallapop','Todocolección'],src:['https://www.ebay.com/itm/358123737968','https://www.ebay.com/itm/176950876889']},
+{id:'aurora-dl70',cr:'collectormood',n:'Aurora Disneyland 70 aniversario',b:'Disney (Disney Store)',l:'Edición limitada',y:2025,ret:'$149.99–169.99',now:'$190–325',v:325,st:'desc',hair:'#f2d16b',dress:'#ff9cc8',skin:'#ffe0d0',
+ vid:'https://www.tiktok.com/@collectormood/video/7708407382467972385',say:'Marina la enseña respondiendo a un seguidor.',
+ tips:['Se hizo para celebrar los 70 años de Disneyland (abrió el 17 de julio de 1955).','Solo hay 5.900 en todo el mundo y trae certificado.','Mide unos 40 cm (16 pulgadas).','Costaba $149.99 en el parque y $169.99 en la web de Disney Store.'],
+ where:['Disney Store (agotada)','eBay','Wallapop'],src:['https://dollect.net/database/disney-limited-edition-disneyland-70th-anniversary-aurora-doll/','https://wdwnt.com/2025/06/new-limited-edition-disneyland-70th-sleeping-beauty-doll-harveys-tote-on-disney-store']},
+{id:'carnival-frights',cr:'sahlarei',n:'Carnival Frights',b:'Monster High',l:'Generación 3',y:2026,ret:'$26.99',now:'$27',v:27,st:'tienda',hair:'#5b1a6e',dress:'#d4a017',skin:'#f1e4ef',
+ vid:'https://www.tiktok.com/@sahlarei/video/7703981608235240725',say:'Sahlarei habla de las nuevas muñecas G3 Carnival Frights respondiendo a un seguidor.',
+ tips:['Las chicas de Monster High van vestidas de payaso para ir a una feria.','Son 4: Elissabat (la primera vez que sale en G3), Frankie, Draculaura y Lagoona.','Elissabat salió el 1 de diciembre de 2026 por $26.99; el resto llega a principios de 2027.','Cada una trae chuchería de feria, globo, bolso, póster y entrada.'],
+ where:['Walmart','Amazon','Jugueterías'],src:['https://monsterhigh.fandom.com/wiki/Elissabat_(G3)/merchandise','https://monsterhigh.fandom.com/wiki/Carnival_Frights']},
+{id:'liroro',n:'Liroro Fairytale House',b:'Kikagoods',l:'BJD caja sorpresa 1/12',y:2025,ret:'≈ $20 por caja',now:'$19–20 (set de 6: ≈ $146)',v:146,st:'tienda',hair:'#d6b48c',dress:'#c9a7e8',skin:'#fbe3d6',
+ vid:TT+'Kikagoods-7337874896845802273',say:'Tiene una lista entera de Kikagoods con más de 50 vídeos de unboxing; en la web de Kikagoods tiene un código de descuento (pelusadoll10).',
+ tips:['Muñecas articuladas tipo BJD a escala 1/12 que se venden en cajas sorpresa.','Sirven con muebles en miniatura de escala 1:12.'],
+ where:['kikagoods.com','eBay'],src:['https://www.ebay.de/itm/297622172360','https://www.ebay.com/itm/406407049941']},
+{id:'howleen',n:'Howleen Wolf',b:'Monster High',l:'G1 y nueva versión G3',y:2012,ret:'Sin dato',now:'G1: $33–88',v:88,st:'desc',hair:'#ff5fa2',dress:'#3a3a3a',skin:'#c99a62',
+ vid:TT+'noticias!%F0%9F%97%A3-7083839383035448070',say:'En su lista de noticias de TikTok pregunta qué os parece la nueva Howleen.',
+ tips:['Es la hermana pequeña de Clawdeen.','La básica de G1 (2013), nueva en caja, ronda $69–88; usada y completa, $33–50.','Lo que más valoran los coleccionistas es que conserve a Cushion, su erizo mascota, y la mochila.'],
+ where:['eBay','Wallapop','Vinted'],src:['https://doll-market-value.pages.dev/doll/howleen-market-price/basic-core/original-release','https://www.ebay.com/itm/187886216632']},
+{id:'werecats',n:'Meowlody y Purrsephone',b:'Monster High',l:'Reedición Creeproduction',y:2024,ret:'Sin dato',now:'$93–117',v:117,st:'tienda',hair:'#f4f4f4',dress:'#1a1a1a',skin:'#e8d6c4',
+ vid:TT+'noticias!%F0%9F%97%A3-7083839383035448070',say:'Para Pelusa, las gemelas son "top tier S" de Monster High.',
+ tips:['Las gemelas gata vuelven en un pack doble que copia el original.','Se venden por $93–117 en Walmart y eBay.','También hay un pack de las Hissfits con Toralei, por unos $160.'],
+ where:['Walmart','eBay','Vinted'],src:['https://www.walmart.com/ip/33944849','https://www.ebay.de/itm/388478631111','https://www.walmart.com/ip/8028959699']},
+{id:'dcshg',n:'DC Super Hero Girls',b:'DC (Mattel)',l:'Muñecas de acción',y:2016,ret:'Sin dato',now:'Variable',v:30,st:'desc',hair:'#f2d16b',dress:'#d6334a',skin:'#ffe0d0',
+ vid:TT+'mis%20custom!%F0%9F%8E%A8-7083838209397967622',say:'En su lista de customs pregunta si os gustan y repinta a Harley Quinn y Hiedra Venenosa.',
+ tips:['La primera ola llegó a principios de 2016, con muñecas de 12 pulgadas y figuras de 6.','Personajes: Wonder Woman, Supergirl, Batgirl, Harley Quinn, Bumblebee y Hiedra Venenosa.'],
+ where:['eBay','Wallapop','Vinted'],src:['https://www.dc.com/blog/2016/03/03/dc-super-hero-girls-toys-fly-onto-shelves','https://www.tvtropes.org/pmwiki/pmwiki.php/Toys/DCSuperHeroGirls']},
+{id:'sk-coraline',n:'Skullector Coraline',b:'Monster High',l:'Skullector x LAIKA',y:2026,ret:'$70',now:'$112–153',v:153,st:'desc',hair:'#1f3a7a',dress:'#ffd23f',skin:'#ffe0d0',
+ vid:TV+'7610838044916141334',say:'Anima a reservarla en Fantasía Personajes para no quedarse sin ella.',
+ tips:['Salió el 13 de marzo de 2026 a $70 en Mattel Creations.','Lleva el chubasquero amarillo con capucha y viene con el gato.','En reventa se ha visto entre $112 y $153; en Amazon (EE. UU.) llegó a bajar a unos $70.'],
+ where:['Fantasía Personajes','El Corte Inglés','Amazon','eBay'],src:['https://stockx.com/mattel-monster-high-skullector-coraline-doll','https://camelcamelcamel.com/product/B0FK23475S','https://creations.mattel.com/en-mx/products/monster-high-coraline-collectible-doll-jhk65']},
+{id:'sk-elvira',n:'Skullector Elvira',b:'Monster High',l:'Skullector',y:2023,ret:'$65',now:'$232–348',v:348,st:'desc',hair:'#0d0b0f',dress:'#141018',skin:'#f3e3e3',
+ vid:TV+'7563752675808988438',say:'Hace el unboxing de Elvira gracias a Fantasía Personajes, que la tenía de rebajas.',
+ tips:['Salió el 13 de enero de 2023 a $65.','La caja imita el salón de Elvira, con sofá, teléfono de hueso y la foto de su perra Gonk, y trae un mensaje suyo detrás.','En StockX la última venta fue de $348.','En 2025 hubo otra Elvira exclusiva del Fang Club.'],
+ where:['Fantasía Personajes','StockX','eBay'],src:['https://stockx.com/monster-high-skullector-elvira-doll','https://creations.mattel.com/products/monster-high-skullector-elvira-doll-hlp89','https://monsterhigh.fandom.com/wiki/Skullector_(doll_assortment)']},
+{id:'sk-skeletor',n:'Skullector Skeletor',b:'Monster High',l:'Skullector x Masters del Universo',y:2025,ret:'$70',now:'$140–160',v:160,st:'desc',hair:'#5b2a86',dress:'#2b3fb5',skin:'#9fd1ff',
+ vid:TV+'7619372157906291990',say:'"¿Dónde están los que dicen que a mí nunca me gusta nada?": esta le encanta.',
+ tips:['Salió el 25 de abril de 2025 a $70.','Mezcla el villano de Masters del Universo con el estilo Monster High.','En StockX se ha revendido por unos $140–160.'],
+ where:['StockX','eBay'],src:['https://stockx.com/mattel-monster-high-skullector-skeletor-doll']},
+{id:'sk-alien',n:'Skullector Alien',b:'Monster High',l:'Skullector',y:2025,ret:'88 £',now:'$249–259',v:259,st:'desc',hair:'#111111',dress:'#1a1a1a',skin:'#3a3a3a',
+ vid:TV+'7565594292954172694',say:'Dice que le parece irreal tenerla.',
+ tips:['Es el xenomorfo de Alien (1979): lleva falda y top negros con estampado iridiscente y tacones de "facehugger".','Salió en octubre de 2025, primero para los socios del Fang Club.','En Walmart (vendedores externos) ya pasa de $249.'],
+ where:['eBay','Walmart'],src:['https://creations.mattel.com/products/monster-high-skullector-alien-doll-jdr69','https://uk.creations.mattel.com/products/monster-high-skullector-alien-doll-jdr69','https://www.walmart.com/c/kp/create-monster-high-character']},
+{id:'sk-klowns',n:'Skullector Killer Klowns (Shorty)',b:'Monster High',l:'Skullector',y:2026,ret:'$71',now:'≈ $91',v:91,st:'tienda',hair:'#ff4f9a',dress:'#ffd23f',skin:'#f4f4f4',
+ vid:TV+'7640517275648363798',say:'"Alguien tenía que decírtelo": su opinión sobre la Skullector de los payasos asesinos.',
+ tips:['Homenaje a la película de culto Killer Klowns from Outer Space (1988): mono amarillo, zapatos de globo y un vaso de capullo de algodón de azúcar.','Salió el 15 de mayo de 2026 a $71 y se agotó enseguida.','Hay una segunda tanda en preventa que no se enviará hasta 2027.'],
+ where:['Mattel Creations','StockX'],src:['https://stockx.com/mattel-monster-high-skullector-killer-klowns-shorty-doll','https://creations.mattel.com/en-gb/products/monster-high-skullector-killer-klowns-doll-jmg88','https://www.fangoria.com/?p=114041']},
+{id:'sk-river',n:'Skullector River Styxx',b:'Monster High',l:'Skullector',y:2026,ret:'$90',now:'$100–246',v:246,st:'desc',hair:'#e8e8ff',dress:'#3a2a5a',skin:'#cfd6e8',
+ vid:TV+'7643409706760867094',say:'"Te debo tanto…": su vídeo dedicado a River Styxx.',
+ tips:['River Styxx es la hija de la Muerte, un personaje de G1 muy querido.','Salió el 27 de abril de 2026 a $90.','En reventa se ha movido entre $100 y $246.'],
+ where:['StockX','eBay'],src:['https://stockx.com/mattel-monster-high-skullector-river-styxx-doll']},
+{id:'abbey-fv',n:'Abbey Bominable Fang Vote 2026',b:'Monster High',l:'Fang Vote',y:2026,ret:'Sin dato',now:'Bajo pedido',v:60,st:'desc',hair:'#f2f6ff',dress:'#5fa3e8',skin:'#d5e4ff',
+ vid:TV+'7665385293930974486',say:'Pregunta si la veis igual que en la votación.',
+ tips:['Su diseño lo eligieron los socios del Fang Club en dos rondas: primero pelo, maquillaje, uñas y accesorios; luego bolso, zapatos y soporte.','Se fabricó bajo pedido y solo se podía reservar hasta el 11 de febrero.','El Fang Club cuesta $16 al año.'],
+ where:['Mattel Creations','eBay'],src:['https://au.creations.mattel.com/pages/monster-high-2026-fang-vote-abbey-bominable-doll']},
+{id:'robecca-g3',n:'Robecca Steam',b:'Monster High',l:'Generación 3',y:2026,ret:'$29.99',now:'$30',v:30,st:'tienda',hair:'#1f5f8f',dress:'#b87333',skin:'#c9d6df',
+ vid:TV+'7572260300779523350',say:'Opina sobre la nueva Robecca G3 en un minuto ("no quiero hate").',
+ tips:['Es una robot "temeraria" nacida en el siglo XIX.','La versión de 2026 cuesta $29.99.','También existe la reedición Creeproduction de la Robecca original.'],
+ where:['Amazon','Entertainment Earth','Jugueterías'],src:['https://www.entertainmentearth.com/s/monster-high/fashion-dolls/tp','https://www.entertainmentearth.com/s/monster-high/t?page=2']},
+{id:'bratz-lola',n:'Bratz x Lola Índigo',b:'Bratz',l:'Celebridades',y:2025,ret:'Sin dato',now:'En tiendas',v:60,st:'tienda',hair:'#1a1a1a',dress:'#6a3fb5',skin:'#e8c4a6',
+ vid:TV+'7568178236761328918',say:'La presenta y recomienda buscarla en Fantasía Personajes.',
+ tips:['Lola Índigo es el cuarto personaje de Bratz basado directamente en una celebridad.','Es de 2025 y se vende en España, por ejemplo en El Corte Inglés.'],
+ where:['Fantasía Personajes','El Corte Inglés'],src:['https://lookinbratz.com/stiles/characters/lola-indigo','https://www.elcorteingles.es/juguetes/A200047882-muneca-bratz-x-lola-indigo-bratz']},
+{id:'ken-messi',n:'Ken Leo Messi',b:'Barbie',l:'Barbie Signature Kenbassadors',y:2026,ret:'$75 · 89,99 €',now:'$75',v:75,st:'tienda',hair:'#5a3a22',dress:'#75aadb',skin:'#f0d6c4',
+ vid:TV+'7713229881718492438',say:'Reacciona al Ken de Messi y pide uno de Gerard Way (de My Chemical Romance).',
+ tips:['Se presentó el 8 de diciembre de 2026, por los 65 años de Ken.','Es el cuarto Kenbassador y el primer futbolista, después de LeBron James, Lenny Kravitz y Shaun White.','Lleva ropa de su colección con Adidas y unos tatuajes que diseñó con el propio Messi.','En España cuesta 89,99 €.'],
+ where:['Mattel Creations','Jugueterías'],src:['https://revistamercado.do/actualidad/el-ken-de-messi-ya-es-oficial-mattel-lo-vende-en-ee-uu-por-unos-us75-y-asi-es-el-muneco-del-10/','https://www.diaridetarragona.com/cultura/277863/barbie-convierte-leo-messi-primer-ken-futbolista-muneco-cuesta-89-99-euros.html','https://campaignme.com/barbie-names-leo-messi-first-footballer-in-its-kenbassadors-collection/','https://www.puromarketing.com/57/217892/barbie-incorpora-messi-como-primer-futbolista-coleccion-kenbassadors-aniversario']},
+{id:'hausdread',n:'Doll Haus of Dread',b:'Jakks Pacific',l:'Terror coleccionista',y:2026,ret:'$39.97',now:'$39.97',v:40,st:'tienda',hair:'#1a1a1a',dress:'#7a1010',skin:'#e8d6cc',
+ members:[
+  {n:'Ghost Face',hair:'#111111',dress:'#1a1a1a',tips:['Lleva vestido negro con abertura, botas, medias de rejilla y un bolso rojo. En Walmart hubo una edición exclusiva "Bling" con dos máscaras.']},
+  {n:'Billy the Puppet (Saw)',hair:'#1a1a1a',dress:'#2a2a2a',skin:'#f4f4f4',tips:['Traje de raya diplomática, pajarita roja, tacones de sierra y un bolso con forma de triciclo.']},
+  {n:'Jason Voorhees',hair:'#3a2a1a',dress:'#3a4a2a',tips:['Look de Camp Crystal Lake con máscara de hockey y bolso.']},
+  {n:'Pinhead (Hellraiser)',hair:'#1a1a1a',dress:'#141018',skin:'#e8e2e2',tips:['Vestido corsé con cadenas, tacones de pincho y un bolso dorado con forma de la caja de Lemarchand.']}],
+ vid:TV+'7693494080495553814',say:'Pelusa le dice a Jakks Pacific que está libre "por si acaso".',
+ tips:['Es la nueva línea de terror de Jakks Pacific: miden 11 pulgadas y tienen 9 puntos de articulación.','Salieron en exclusiva en Walmart el 9 de octubre de 2026, a $39.97 cada una.','Muchos la ven como la competencia directa de las Skullector de Monster High.'],
+ where:['Walmart (EE. UU.)','eBay','Wallapop'],src:['https://hauntedattractionnetwork.com/doll-haus-of-dread-horror-dolls/','https://bleedingcool.com/collectibles/unleash-the-horror-of-jakks-pacifics-doll-haus-of-dread-hellraiser/','https://bleedingcool.com/collectibles/let-the-game-begin-with-the-doll-haus-of-dread-saw-collector-doll/','https://bleedingcool.com/collectibles/ghostface-gets-glam-with-exclusive-doll-haus-of-dread-bling-edition/']},
+{id:'wicked',n:'Wicked: For Good',b:'Wicked (Mattel)',l:'Muñecas de la película',y:2025,ret:'$24.99–39.99',now:'$28–40',v:40,st:'tienda',hair:'#ffe28a',dress:'#ffb3d1',skin:'#ffe0d0',
+ members:[
+  {n:'Glinda',hair:'#ffe28a',dress:'#ffb3d1'},
+  {n:'Elphaba',hair:'#111111',dress:'#1a1a1a',skin:'#5fa35f'}],
+ vid:TV+'7564847972261940502',say:'Las comenta en un vídeo con pantalla verde y señala que las fotos son de prototipos pintados a mano, así que las muñecas de tienda pueden verse algo distintas.',
+ tips:['Mattel sacó muñecas normales y deluxe de la segunda película, que costaban entre $24.99 y $39.99.','Hay versiones que cantan un trozo de la canción "For Good".','American Girl hizo además una edición limitada de 6.000 unidades a $295.'],
+ where:['Amazon','Jugueterías','Vinted'],src:['https://www.rollingstone.com/product-recommendations/lifestyle/wicked-movie-dolls-buy-online-1235080443/','https://www.tvguide.com/news/wicked-elphaba-glinda-dolls/','https://www.rollingstone.com/product-recommendations/lifestyle/wicked-american-girl-dolls-elphaba-glinda-buy-online-1235434685/']},
+{id:'playmobil-barbie',n:'Barbie x Playmobil',b:'Barbie',l:'Playmobil',y:2026,ret:'9,99–99,99 £',now:'En tiendas',v:30,st:'tienda',hair:'#ffe28a',dress:'#ff4fa3',skin:'#ffe0d0',
+ vid:TV+'7653878161582689558',say:'Playmobil y Barbie le mandaron un set y lo enseña en tono de broma ("¿Barbie conduce borracha?"). Le parece un set muy chulo.',
+ tips:['Barbie en formato Playmobil de 7,5 cm, inspirada en la serie "Barbie Dreamhouse Adventures".','Llegó en verano de 2026: parque acuático, café de playa, barco y figuras de Barbie Malibu y Brooklyn.','En Reino Unido va de 9,99 a 99,99 £. Antes, Playmobil ya había sacado una colección de Monster High (otoño de 2025).'],
+ where:['Jugueterías','Amazon','El Corte Inglés'],src:['https://www.toysnplaythings.media/playmobil-and-barbie-team-up-for-new-dreamhouse-adventures-collection/','https://www.spielwarenmesse.de/en/mag/toy-market-news/playmobil-expands-mattel-partnership-with-barbie-collection/','https://www.galaxus.at/en/page/after-monster-high-now-barbie-playmobils-next-brand-coup-43221']}
+];
+const SHOP={
+'dracu-vh':'https://shop.mattel.com/products/monster-high-draculaura-vampire-heart-doll-hrc14',
+'twyla-g3':'https://www.target.com/p/-/A-90072233',
+'catty-g3':'https://www.walmart.com/ip/13374308752',
+'licca-miku':'https://www.hottopic.com/product/takara-tomy-licca-chan-hatsune-miku-doll/36931094.html',
+'sk-coraline':'https://creations.mattel.com/en-mx/products/monster-high-coraline-collectible-doll-jhk65',
+'sk-elvira':'https://creations.mattel.com/products/monster-high-skullector-elvira-doll-hlp89',
+'sk-alien':'https://creations.mattel.com/products/monster-high-skullector-alien-doll-jdr69',
+'sk-klowns':'https://shop.mattel.com/products/monster-high-skullector-killer-klowns-from-outer-space-collectible-doll-jmg88',
+'bratz-lola':'https://www.elcorteingles.es/juguetes/A200047882-muneca-bratz-x-lola-indigo-bratz',
+'mirrormi-3':'https://shop.mgae.com/products/mirrormi-fashion-doll-amora-valentina-love',
+'rochelle':'https://www.target.com/p/-/A-94855998',
+'krampus':'https://creations.mattel.com/collections/monster-high',
+'moonspell':'https://hmv.com/store/pop-culture/toys/rae-lumina-moonspell-magic-by-monster-high-mattel',
+'selfscare':'https://www.target.com/p/-/A-94787990',
+'buried':'https://shop.mattel.com/products/monster-high-buried-secrets-assortment-hyv64',
+'ballet':'https://creations.mattel.com/products/barbie-ballet-wishes-doll-jbj10',
+'rumi':'https://creations.mattel.com/products/kpop-demon-hunters-huntrx-rumi-fashion-doll-jrn35',
+'reel-drama':'https://www.target.com/p/-/A-84805648',
+'shadow-high-5':'https://shop.mgae.com/products/rainbow-high-top-secret-doll-oy',
+'mermaze-3':'https://www.target.com/p/-/A-83928859',
+'dia-muertos':'https://creations.mattel.com/products/2022-barbie-dia-de-muertos-doll-hby09',
+'mark-ryden':'https://creations.mattel.com/products/pink-pop-barbie-mark-ryden-x-barbie-doll-hjn33',
+'alice':'https://creations.mattel.com/products/disney-collector-alice-in-wonderland-doll-hlx68',
+'bratziez':'https://www.target.com/p/-/A-94920533',
+'lulu-elf':'https://otakumode.com/shop/6a0ba7da423d1e002370e413/The-Lulu-Elf-Story-Gen2-Awakening-Nature-Series-Trading-Doll-Box-Set'
+};
+const SP={
+'moonspell-1':'https://fantasiapersonajes.es/mu%C3%B1eca-monster-high-willow-nature-moonspell-mattel',
+'moonspell-2':'https://fantasiapersonajes.es/mu%C3%B1eca-monster-high-rae-sun-moonspell-mattel',
+'moonspell-4':'https://fantasiapersonajes.es/mu%C3%B1eca-monster-high-claire-clairvoyant-moonspell-mattel',
+'bratz-tyla':'https://fantasiapersonajes.es/bratz-x-tyla-2026-mu%C3%B1eca-colecci%C3%B3n',
+'bratz-lola':'https://www.elcorteingles.es/juguetes/A200047882-muneca-bratz-x-lola-indigo-bratz'
+};
+const esQ=d=>{const clean=x=>x.replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();const isM=/-\d+$/.test(d.id)&&d.l&&d.l.includes(' · ')||(/-\d+$/.test(d.id)&&d.members===null);let q=clean(d.n);if(isM){const base=clean(d.l.split(' · ')[0]);if(!q.toLowerCase().includes(base.toLowerCase()))q=base+' '+q}const b=clean(d.b);if(!/jakks|kikagoods/i.test(b)&&!q.toLowerCase().includes(b.toLowerCase().split(' ')[0]))q=b+' '+q;return q}
+const esLinks=d=>{const q=encodeURIComponent(esQ(d));const L=[];if(SP[d.id])L.push(['Ficha en tienda española',SP[d.id]]);L.push(['Fantasía Personajes','https://fantasiapersonajes.es/buscar?s='+q],['Wallapop','https://es.wallapop.com/search?keywords='+q],['Vinted','https://www.vinted.es/catalog?search_text='+q],['Amazon.es','https://www.amazon.es/s?k='+q]);return L};
+const shopLink=d=>SHOP[d.id]?{u:SHOP[d.id],t:'Ver en tienda'}:{u:'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(d.n+' '+d.b+' '+(d.l||'')+' doll'),t:'Buscar fotos'};
+for(let k=D.length-1;k>=0;k--){const d=D[k];if(d.members){D.splice(k,1,...d.members.map((m,i)=>({...d,...m,members:null,id:d.id+'-'+i,l:d.n+(d.l?' · '+d.l:''),tips:[...(m.tips||[]),...d.tips]})))}}
+const CR={'pelusa.doll':'Pelusa','collectormood':'Marina Collectormood','gio.dolls':'Gio Dolls','elit.dolls':'Elit Dolls','sahlarei':'Sahlarei','rickylafesta':'Ricky La Festa','diegaga_':'Diegaga'};
+const MORE={'mirrormi-0':[['gio.dolls','7678533572961094932','Unboxing de Akiko']],'mirrormi-2':[['gio.dolls','7675943093623049493','Unboxing de Blaze'],['collectormood','7709148821942570272','Suki y Blaze']],'mirrormi-3':[['elit.dolls','7708060847851031830','Unboxing de Amora Valentina']],'mirrormi-4':[['gio.dolls','7706747523251227925','Unboxing de Shai']],'mirrormi-5':[['gio.dolls','7698478562050968852','Unboxing de Suki'],['collectormood','7709148821942570272','Suki y Blaze']],'moonspell-4':[['gio.dolls','7676175843177286933','Unboxing de Claire de Luna'],['gio.dolls','7685612030862167317','Le da un baño y un look nuevo']],'krampus':[['collectormood','7710348765563129111','Le tiene obsesionada']],'robecca-g3':[['gio.dolls','7690278318616169748','Unboxing de Robecca'],['diegaga_','7696714438421892359','¿Una Robecca de coleccionista en 2027?']],'elle-woods':[['collectormood','7712249995348413718','La Barbie del 25 aniversario']],'elissabat':[['sahlarei','7686634102203632917','Sobre la Elissabat Vampire Heart'],['diegaga_','7704140814326238471','La versión G3 de Elissabat']],'abbey-fv':[['sahlarei','7687089037743574292','Cómo funciona Fang Vote']],'venus-g3':[['sahlarei','7689279497404796212','La nueva Venus Core Refresh'],['diegaga_','7689170774392917256','Qué bien les quedó Venus Core Refresh']],'bratziez':[['collectormood','7716903121506536726','Unboxing de Bratziez Hello Kitty'],['rickylafesta','7698804319407099156','El evento del año con Bratz']],'hausdread':[['diegaga_','7712687421254683911','Cómo ha crecido Doll Haus of Dread'],['diegaga_','7688511873674775816','Jakks le hace la competencia a Monster High']],'dawn-dance':[['diegaga_','7689265153002589458','Fascinado con las nuevas Dawn of the Dance']],'mirrormi':[['rickylafesta','7717777170004708628','Buscando las nuevas Mirror Mi'],['diegaga_','7715242630191320328','Lo que viene para Mirror Mi']],'moonspell':[['diegaga_','7691182426323766546','Las nuevas Moonspell de pijamada']],'shadow-high':[['rickylafesta','7711775865222237461','Buscando las nuevas Rainbow High']],'yasmin-holidayz':[['diegaga_','7709680808935623943','Le encanta la cara de la nueva Yasmin']],'rochelle':[['diegaga_','7668468499504696584','Rochelle y sus vibras de Lana del Rey']]};
+D.forEach(d=>{d.cr=d.cr||'pelusa.doll';const bs=d.id.replace(/-\d+$/,'');d.more=[...(MORE[d.id]||[]),...(bs!==d.id?MORE[bs]||[]:[])]});
+const crs=d=>[d.cr,...d.more.map(m=>m[0])];
+const ES={"cleo-g1": "80–100 €", "dracu-vh": "800–900 €", "astranova": "110–120 € (pocos anuncios)", "twyla-g3": "20–70 €", "abbey-g3": "18–40 €", "catty-g3": "13–30 €", "venus-g3": "18–30 €", "jinafire-g3": "18–28 €", "mh-proto": "Sin anuncios ahora mismo", "licca-miku": "78 € (un solo anuncio)", "amaya": "10–30 €", "mirrormi-0": "35 € (pocos anuncios)", "mirrormi-1": "26–28 €", "mirrormi-2": "28–35 €", "mirrormi-3": "26–29 €", "mirrormi-4": "35–45 €", "mirrormi-5": "30–36 €", "frankie-g3": "10–25 €", "lagoona-g3": "22–35 €", "rochelle": "65–85 €", "elissabat": "100–150 € (G1)", "twyla-sweet": "300–310 €", "krampus": "175–220 €", "moonspell-0": "25–36 €", "moonspell-1": "29–34 €", "moonspell-2": "30–32 €", "moonspell-3": "29–30 €", "moonspell-4": "32–35 €", "selfscare": "25–45 €", "buried": "20–29 €", "elle-woods": "Sin anuncios ahora mismo", "ballet": "40–50 €", "bratz-lisa": "40–125 € (pocos anuncios)", "rumi": "45–60 €", "jinu": "32–45 €", "ouaz": "12–45 €", "lulu-elf": "20–25 € (pocos anuncios)", "haunt-couture": "100–250 € (Draculaura, hasta 575 €)", "reel-drama": "55–95 €", "shadow-high-0": "15–30 €", "shadow-high-1": "15–50 €", "shadow-high-2": "12–35 €", "shadow-high-3": "40–50 €", "shadow-high-4": "14–30 €", "shadow-high-5": "20–40 €", "lol-omg": "5–32 €", "mermaze": "12–40 €", "dia-muertos": "80–100 €", "mark-ryden": "Sin anuncios con precio ahora mismo", "alice": "Sin anuncios ahora mismo", "bratziez": "20–40 €", "bratz-tyla": "75–85 € (pocos anuncios)", "liroro": "8–18 € por caja (pocos anuncios)", "howleen": "15–40 €", "werecats": "120–250 € la pareja", "dcshg": "5–20 €", "sk-coraline": "145–160 €", "sk-elvira": "60–85 €", "sk-skeletor": "195–300 €", "sk-alien": "310–350 €", "sk-klowns": "160–180 €", "sk-river": "150–200 €", "abbey-fv": "155–255 €", "robecca-g3": "29–36 € (pocos anuncios)", "bratz-lola": "50–75 €", "ken-messi": "Sin anuncios ahora mismo", "hausdread": "Sin anuncios ahora mismo", "wicked": "40 € suelta · 50–135 € la pareja", "playmobil-barbie": "25–30 € por set", "wildchildz": "Sin anuncios ahora mismo", "mythcove": "Sin anuncios de esta serie (otras Minty: 25–40 €)", "evelynna": "Sin anuncios ahora mismo", "sk-mcr": "Aún no existe", "sk-myers": "150–200 €", "wednesday-raven": "36–60 €", "dawn-dance-0": "39–43 €", "dawn-dance-1": "40 € (pocos anuncios)", "janis": "90–120 € (pocos anuncios)", "totally-hair": "40–85 € (Whitney: 85 €)", "yasmin-holidayz": "80 € (un solo anuncio)", "jewel-mermaid": "30–50 € (la rubia); afroamericana: pocos anuncios", "aurora-dl70": "175 € (pocos anuncios)", "carnival-frights": "Sin anuncios ahora mismo"};
+D.forEach(d=>{d.es=ES[d.id]||ES[d.id.replace(/-\d+$/,'')]||'Sin anuncios ahora mismo'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let saved={fav:[],mia:[]};
+try{saved=Object.assign(saved,JSON.parse(localStorage.getItem('pelusa-archivo')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('pelusa-archivo',JSON.stringify(saved))}catch(e){}};
+const has=(k,id)=>saved[k].includes(id);
+const toggle=(k,id)=>{saved[k]=has(k,id)?saved[k].filter(x=>x!==id):[...saved[k],id];save()};
+const doll=(d,uid)=>`<svg viewBox="0 0 200 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs><linearGradient id="g${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.dress}"/><stop offset="1" stop-color="${d.dress}" stop-opacity=".75"/></linearGradient></defs>
+<ellipse cx="100" cy="182" rx="40" ry="6" fill="#000" opacity=".15"/>
+<rect x="96" y="150" width="8" height="30" rx="3" fill="${d.skin}"/>
+<path d="M72 34c0-22 56-22 56 0v62c-6 10-50 10-56 0z" fill="${d.hair}"/>
+<circle cx="100" cy="48" r="20" fill="${d.skin}"/>
+<path d="M80 44c4-16 36-16 40 0-10-8-30-8-40 0z" fill="${d.hair}"/>
+<circle cx="93" cy="50" r="2.6" fill="#1d1320"/><circle cx="107" cy="50" r="2.6" fill="#1d1320"/>
+<path d="M96 58q4 3 8 0" stroke="#c2185b" stroke-width="2" fill="none" stroke-linecap="round"/>
+<rect x="95" y="66" width="10" height="10" fill="${d.skin}"/>
+<path d="M84 76h32l18 78H66z" fill="url(#g${uid})"/>
+<path d="M84 76l-14 44M116 76l14 44" stroke="${d.skin}" stroke-width="7" stroke-linecap="round"/>
+<path d="M100 76v78" stroke="#fff" stroke-opacity=".25" stroke-width="2"/></svg>`;
+const heart='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const brands=['Todas',...new Set(D.map(d=>d.b))];
+let brand='Todas';
+const $=id=>document.getElementById(id);
+$('brands').innerHTML=brands.map(b=>`<button class="chip" data-b="${esc(b)}" aria-pressed="${b===brand}">${esc(b)}</button>`).join('');
+function stats(){
+  const yrs=D.map(d=>d.y).filter(Boolean);
+  $('stats').innerHTML=[[D.length,'muñecas'],[brands.length-1,'marcas'],[Math.min(...yrs)+'–'+Math.max(...yrs),'años'],[Object.keys(CR).length,'cuentas'],[saved.mia.length,'ya tengo']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+$('cr').innerHTML='<option value="">Todas las cuentas</option>'+Object.keys(CR).map(k=>`<option value="${k}">@${k} (${D.filter(d=>crs(d).includes(k)).length})</option>`).join('');
+function list(){
+  const q=$('q').value.trim().toLowerCase(),st=$('st').value,so=$('sort').value,cv=$('cr').value;
+  let r=D.filter(d=>(brand==='Todas'||d.b===brand)&&(!q||[d.n,d.b,d.l].join(' ').toLowerCase().includes(q)));
+  if(st==='tienda'||st==='desc')r=r.filter(d=>d.st===st);
+  if(cv)r=r.filter(d=>crs(d).includes(cv));
+  if(st==='fav')r=r.filter(d=>has('fav',d.id));
+  if(st==='mia'||onlyMine)r=r.filter(d=>has('mia',d.id)||photoIds.has(d.id));
+  const y=d=>d.y||0;
+  r.sort(so==='year-a'?(a,b)=>(y(a)||9999)-(y(b)||9999):so==='val-d'?(a,b)=>b.v-a.v:so==='name'?(a,b)=>a.n.localeCompare(b.n,'es'):(a,b)=>y(b)-y(a));
+  $('grid').innerHTML=r.length?r.map((d,i)=>`<article class="card" tabindex="0" data-id="${d.id}" aria-label="${esc(d.n)}">
+    <div class="art" data-ph="${d.id}">${doll(d,'c'+i)}<span class="yr">${d.y||'¿?'}</span><button class="fav" data-f="${d.id}" aria-pressed="${has('fav',d.id)}" aria-label="Añadir a mi lista de deseos">${heart}</button></div>
+    <div class="body"><span class="brand">${esc(d.b)}</span><h3>${esc(d.n)}${isNew(d.id)?'<span class="new">Nueva</span>':''}</h3><span class="line">${esc(d.l)}</span><span class="who">@${esc(d.cr)}${d.more.length?` +${new Set(d.more.map(m=>m[0]).filter(c=>c!==d.cr)).size||''}`:''}</span>
+    <span class="tag ${d.st}">${{tienda:'Aún en tiendas',desc:'Descatalogada',reserva:'En preventa',rumor:'Sin confirmar'}[d.st]}${has('mia',d.id)?' · La tengo':''}</span>
+    <div class="prices"><span>Salió a<b>${esc(d.ret)}</b></span><span class="now">Hoy<b>${esc(d.now)}</b></span></div><div class="wp">Wallapop: <b>${esc(d.es)}</b></div></div></article>`).join('')
+    :`<p class="empty">No hay muñecas con esos filtros. Prueba con otra búsqueda.</p>`;
+  stats();
+  appAfterList();
+}
+function open(id){
+  const d=D.find(x=>x.id===id);if(!d)return;
+  $('sheet').innerHTML=`<div class="art">${doll(d,'m')}<span class="yr">${d.y||'¿?'}</span></div>
+  <div class="info"><button class="close" id="cx" aria-label="Cerrar">✕</button>
+  <span class="brand">${esc(d.b)} · ${esc(d.l)}</span><h2 id="dn">${esc(d.n)}</h2>
+  <div class="kv"><div>Año<b>${d.y||'Desconocido'}</b></div><div>Precio de salida<b>${esc(d.ret)}</b></div><div>Valor hoy (EE. UU.)<b>${esc(d.now)}</b></div><div>En Wallapop (dic. 2026)<b>${esc(d.es)}</b></div></div><p class="wpn">Lo que se pide en Wallapop por ella sola, sin lotes ni intercambios. Es precio pedido, no de venta.</p>
+  <h4>Lo que cuenta ${esc(CR[d.cr])} <a class="handle" href="https://www.tiktok.com/@${d.cr}" target="_blank" rel="noopener">@${esc(d.cr)}</a></h4><p>${esc(d.say)}</p>
+  ${d.more.length?`<h4>También la enseñan</h4><ul class="more">${d.more.map(([c,v,t])=>`<li><a href="https://www.tiktok.com/@${c}/video/${v}" target="_blank" rel="noopener">${esc(t)}</a> · @${esc(c)}</li>`).join('')}</ul>`:''}
+  <h4>Mis fotos</h4><div class="photos" id="myph"></div><label class="btn addph"><input type="file" accept="image/*" id="phin" hidden multiple>📷 Añadir foto de la mía</label><p class="hint">Las fotos se guardan solo en este móvil. Nadie más las ve.</p>
+  <h4>Datos de interés</h4><ul>${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+  <h4>Dónde buscarla</h4><p>${d.where.map(esc).join(' · ')}</p>
+  <h4>Comprar en España</h4><div class="es">${esLinks(d).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>
+  <div class="btns"><a class="btn main" href="${d.vid}" target="_blank" rel="noopener">${d.vid.includes('/playlist/')?'Ver su lista en TikTok':d.vid.includes('tiktok')?'Ver su vídeo en TikTok':'Ver su vídeo'}</a>
+  <a class="btn" href="${esc(shopLink(d).u)}" target="_blank" rel="noopener">${shopLink(d).t}</a>
+  <button class="btn" data-t="fav" aria-pressed="${has('fav',d.id)}">${has('fav',d.id)?'En mi lista':'La quiero'}</button>
+  <button class="btn" data-t="mia" aria-pressed="${has('mia',d.id)}">${has('mia',d.id)?'Ya la tengo':'Marcar que la tengo'}</button></div>
+  ${d.src.length?`<p class="src">Fuentes: ${d.src.map(u=>`<a href="${u}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace('www.',''))}</a>`).join(', ')}</p>`:''}</div>`;
+  $('dlg').classList.add('open');$('dlg').dataset.id=id;$('cx').focus();appOpen(d);
+  $('sheet').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{toggle(b.dataset.t,id);open(id);list()});
+  $('cx').onclick=close;
+}
+function close(){$('dlg').classList.remove('open')}
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.classList?.contains('card'))open(e.target.dataset.id)});
+$('grid').addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){e.stopPropagation();toggle('fav',f.dataset.f);list();return}const c=e.target.closest('.card');if(c)open(c.dataset.id)});
+$('brands').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;brand=b.dataset.b;$('brands').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.b===brand));list()});
+['q','st','sort','cr'].forEach(id=>$(id).addEventListener('input',list));
+$('crs').innerHTML='Sigue a: '+Object.keys(CR).map(k=>`<a href="https://www.tiktok.com/@${k}" target="_blank" rel="noopener">@${k}</a>`).join('');
+
+// ================= APP: fotos en el móvil, colección, copia, novedades =================
+let onlyMine=false;const photoIds=new Set();const urlCache={};
+const DBN='munecas-app',STORE='fotos';
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'k'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function tx(mode,fn){const db=await idb();return new Promise((ok,ko)=>{const t=db.transaction(STORE,mode);const st=t.objectStore(STORE);const out=fn(st);t.oncomplete=()=>ok(out&&out.result!==undefined?out.result:out);t.onerror=()=>ko(t.error)})}
+const allPhotos=()=>tx('readonly',st=>st.getAll());
+const addPhoto=(id,blob)=>tx('readwrite',st=>st.put({k:id+'|'+Date.now()+'|'+Math.random().toString(36).slice(2,6),id,blob,t:Date.now()}));
+const delPhoto=k=>tx('readwrite',st=>st.delete(k));
+let PH=[];
+async function loadPhotos(){try{PH=await allPhotos()}catch(e){PH=[]}photoIds.clear();PH.forEach(p=>photoIds.add(p.id))}
+function urlFor(p){return urlCache[p.k]||(urlCache[p.k]=URL.createObjectURL(p.blob))}
+async function shrink(file){
+  try{const bm=await createImageBitmap(file);const m=1280,sc=Math.min(1,m/Math.max(bm.width,bm.height));
+    const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}catch(e){return file}}
+function toast(html,ms=4500){const t=document.createElement('div');t.className='toast';t.innerHTML=html;document.body.appendChild(t);if(ms)setTimeout(()=>t.remove(),ms);return t}
+function progress(){const mine=new Set([...saved.mia,...photoIds]);const n=D.filter(d=>mine.has(d.id)).length;
+  $('progtxt').textContent=`Mi colección: ${n} de ${D.length} muñecas`;$('progbar').style.width=(100*n/D.length)+'%'}
+function appAfterList(){
+  document.querySelectorAll('.art[data-ph]').forEach(a=>{const p=PH.filter(x=>x.id===a.dataset.ph).sort((x,y)=>y.t-x.t)[0];
+    if(p){const im=document.createElement('img');im.className='ph';im.alt='';im.src=urlFor(p);a.appendChild(im)}});
+  progress()}
+function appOpen(d){
+  const box=$('myph');const mine=PH.filter(p=>p.id===d.id).sort((a,b)=>b.t-a.t);
+  box.innerHTML='';mine.forEach(p=>{const f=document.createElement('figure');const im=document.createElement('img');im.src=urlFor(p);im.alt='Mi foto de '+d.n;
+    const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Borrar esta foto');
+    b.onclick=async()=>{if(!confirm('¿Borrar esta foto de tu móvil?'))return;await delPhoto(p.k);await loadPhotos();list();open(d.id)};f.append(im,b);box.appendChild(f)});
+  const art=document.querySelector('#sheet .art');if(art&&mine[0]){const im=document.createElement('img');im.className='ph';im.alt='';im.src=urlFor(mine[0]);art.appendChild(im)}
+  if(!mine.length)box.innerHTML='<p class="hint">Aún no has añadido fotos de esta muñeca.</p>';
+  $('phin').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;
+    for(const f of fs){await addPhoto(d.id,await shrink(f))}
+    if(!has('mia',d.id))toggle('mia',d.id);await loadPhotos();list();open(d.id);toast('Foto guardada en tu colección ✨',2500)};
+  const h3=document.querySelector('#sheet h2');if(h3&&isNew(d.id))h3.insertAdjacentHTML('beforeend','<span class="new">Nueva</span>')}
+// ---- novedades: muñecas que aún no había visto este móvil ----
+let SEEN=null;try{SEEN=JSON.parse(localStorage.getItem('munecas-vistas')||'null')}catch(e){}
+const FRESH=new Set();
+if(Array.isArray(SEEN)){const old=new Set(SEEN);D.forEach(d=>{if(!old.has(d.id))FRESH.add(d.id)})}
+function isNew(id){return FRESH.has(id)}
+try{localStorage.setItem('munecas-vistas',JSON.stringify([...new Set([...(SEEN||[]),...D.map(d=>d.id)])]))}catch(e){}
+// ---- copia de seguridad ----
+const b64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+$('btnBackup').onclick=async()=>{const fotos=[];for(const p of PH)fotos.push({id:p.id,t:p.t,data:await b64(p.blob)});
+  const blob=new Blob([JSON.stringify({app:'tu-archivo-de-munecas',v:1,fecha:new Date().toISOString(),saved,fotos})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-coleccion-munecas.json';document.body.appendChild(a);a.click();a.remove();
+  toast('Copia descargada. Guárdala en un sitio seguro (Drive, correo…).')};
+$('btnRestore').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());
+  if(j.app!=='tu-archivo-de-munecas')throw 0;
+  saved.fav=[...new Set([...saved.fav,...(j.saved?.fav||[])])];saved.mia=[...new Set([...saved.mia,...(j.saved?.mia||[])])];save();
+  const have=new Set(PH.map(p=>p.id+'|'+p.t));let n=0;
+  for(const p of j.fotos||[]){if(have.has(p.id+'|'+p.t)||!/^data:image\//.test(p.data))continue;const bl=await (await fetch(p.data)).blob();
+    await tx('readwrite',st=>st.put({k:p.id+'|'+p.t+'|r',id:p.id,blob:bl,t:p.t}));n++}
+  await loadPhotos();list();toast(`Copia recuperada: ${n} fotos añadidas.`)}catch(err){toast('Ese archivo no es una copia de esta app.')}e.target.value=''};
+// ---- ver solo mi colección ----
+$('btnMine').onclick=()=>{onlyMine=!onlyMine;$('btnMine').classList.toggle('on',onlyMine);$('btnMine').setAttribute('aria-pressed',onlyMine);
+  $('btnMine').textContent=onlyMine?'Ver todas':'Ver mi colección';list()};
+// ---- instalar y modo sin conexión ----
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=$('install');b.hidden=false;
+  b.innerHTML='<span>Instala la app en tu móvil para usarla sin conexión.</span><button class="appbtn on" id="doInstall">Instalar</button>';
+  $('doInstall').onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;b.hidden=true}});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){const b=$('install');b.hidden=false;
+  b.textContent='Para instalarla en tu iPhone: pulsa el botón Compartir de Safari y luego «Añadir a pantalla de inicio».'}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{
+    if(w.state==='installed'&&navigator.serviceWorker.controller){const t=toast('Hay muñecas o mejoras nuevas. <button class="appbtn on" id="upd">Actualizar</button>',0);
+      $('upd').onclick=()=>{w.postMessage('skip');}}})})}).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
+loadPhotos().then(()=>{list();if(FRESH.size)toast(`✨ ${FRESH.size} muñeca${FRESH.size>1?'s':''} nueva${FRESH.size>1?'s':''} desde tu última visita`)});
+list();
+}
+</script>
+</body>
+</html>

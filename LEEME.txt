@@ -1,0 +1,38 @@
+TU ARCHIVO DE MUÑECAS - APP PARA EL MÓVIL
+=========================================
+
+Esta carpeta es la app completa. Para que la gente pueda instalarla, hay que subirla
+a internet. La forma gratuita que recomiendo es GitHub Pages.
+
+PUBLICARLA (solo la primera vez, unos 10 minutos)
+1. Crea una cuenta gratis en https://github.com
+2. Arriba a la derecha pulsa "+" y luego "New repository".
+   - Nombre: tu-archivo-de-munecas
+   - Marca "Public" y pulsa "Create repository".
+3. En la página que aparece, pulsa el enlace "uploading an existing file".
+4. Arrastra TODO lo que hay dentro de esta carpeta (index.html, manifest.webmanifest,
+   sw.js, LEEME.txt y la carpeta icons). Abajo pulsa "Commit changes".
+5. Ve a "Settings" (pestaña de arriba) > "Pages" (menú de la izquierda).
+   En "Branch" elige "main" y "/ (root)" y pulsa "Save".
+6. Espera 1 o 2 minutos y recarga esa página: aparecerá tu dirección, algo como
+   https://TU-USUARIO.github.io/tu-archivo-de-munecas/
+   Ese es el enlace que tienes que compartir.
+
+CÓMO LA INSTALA LA GENTE
+- Android (Chrome): al abrir el enlace sale un botón "Instalar" en la propia app.
+  Si no sale: menú de los tres puntos > "Instalar aplicación" o "Añadir a pantalla de inicio".
+- iPhone (Safari): botón Compartir > "Añadir a pantalla de inicio".
+
+ACTUALIZARLA (cuando añadamos muñecas)
+1. Te paso los archivos nuevos.
+2. En tu repositorio de GitHub: "Add file" > "Upload files", arrastras los archivos
+   nuevos encima de los antiguos y pulsas "Commit changes".
+3. En unos minutos, quien tenga la app instalada verá un aviso "Hay muñecas o mejoras
+   nuevas" al abrirla. Sus fotos y su colección se mantienen.
+
+IMPORTANTE SOBRE LAS FOTOS
+- Las fotos que hace cada persona se guardan solo en su móvil. Nadie más las ve
+  y no se suben a ningún sitio.
+- Si alguien cambia de móvil o borra los datos del navegador, pierde las fotos.
+  Por eso la app tiene "Guardar copia" (descarga un archivo con su colección)
+  y "Recuperar copia" (la vuelve a cargar).
