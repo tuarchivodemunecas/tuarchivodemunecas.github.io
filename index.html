@@ -632,7 +632,7 @@ try{saved=Object.assign(saved,JSON.parse(localStorage.getItem('pelusa-archivo')|
 const save=()=>{try{localStorage.setItem('pelusa-archivo',JSON.stringify(saved))}catch(e){}};
 const has=(k,id)=>saved[k].includes(id);
 const toggle=(k,id)=>{saved[k]=has(k,id)?saved[k].filter(x=>x!==id):[...saved[k],id];save()};
-const FOTO=new Set(["alice", "bratziez", "dia-muertos", "evelynna", "liroro", "mythcove", "playmobil-barbie", "reel-drama", "sk-alien", "sk-elvira", "sk-river", "werecats"]);
+const FOTO=new Set(["alice", "bratziez", "dia-muertos", "evelynna", "liroro", "mythcove", "ouaz", "playmobil-barbie", "reel-drama", "sk-alien", "sk-elvira", "sk-river", "werecats"]);
 const art=(d,uid)=>{const b=FOTO.has(d.id)?d.id:(FOTO.has(d.id.replace(/-\d+$/,''))?d.id.replace(/-\d+$/,''):null);return doll(d,uid)+(b?`<img class="pf" src="foto-${b}.jpg" alt="${esc(d.n)} en un vídeo de @pelusa.doll" loading="lazy" onerror="this.nextElementSibling.remove();this.remove()"><span class="pcred">📷 @pelusa.doll</span>`:'')};
 const doll=(d,uid)=>`<svg viewBox="0 0 200 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs><linearGradient id="g${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.dress}"/><stop offset="1" stop-color="${d.dress}" stop-opacity=".75"/></linearGradient></defs>
