@@ -1,6 +1,6 @@
-// Versión 7b1758edd3: cambia sola cada vez que se regenera la app
-const CACHE='munecas-7b1758edd3-2';
-const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+// Versión dc6b0c6a4b: cambia sola cada vez que se regenera la app
+const CACHE='munecas-dc6b0c6a4b-2';
+const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','i18n-en.js','i18n-fr.js','i18n-ja.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

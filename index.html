@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Muñecas">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Tu archivo de muñecas</title>
+<script>window.LANG=(()=>{const ok=['es','en','fr','ja'];let l=(location.hash.match(/lang=(\w+)/)||[])[1];if(!l)try{l=localStorage.getItem('munecas-lang')}catch(e){}if(!l){const n=(navigator.language||'es').slice(0,2);l=ok.includes(n)?n:(n==='es'?'es':'es')}return ok.includes(l)?l:'es'})();if(LANG!=='es')document.write('<script src="i18n-'+LANG+'.js"><\/script>');</script>
 <script>window.vidId=u=>/\/video\/\d+/.test(u)||/instagram\.com\/(?:[\w.]+\/)?(reel|p)\/[\w-]+/.test(u);window.playTk=b=>{const u=b.dataset.u;let src,h;const m=u.match(/\/video\/(\d+)/);if(m){src='https://www.tiktok.com/player/v1/'+m[1]+'?autoplay=1&description=1&rel=0';h=600}else{const g=u.match(/instagram\.com\/(?:[\w.]+\/)?(reel|p)\/([\w-]+)/);src='https://www.instagram.com/'+g[1]+'/'+g[2]+'/embed/';h=640}const w=document.createElement('div');w.className='player';const f=document.createElement('iframe');f.src=src;f.height=h;f.allow='autoplay; fullscreen; encrypted-media';f.setAttribute('allowfullscreen','');f.title='Vídeo';w.appendChild(f);b.replaceWith(w)};</script><style>.player{width:100%;flex:1 1 100%;display:flex;justify-content:center;margin:4px 0 8px}.player iframe{width:100%;max-width:340px;border:0;border-radius:16px;background:#000}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -52,6 +53,10 @@ button,input,select{font:inherit;color:inherit}
 .crs a{color:#fff;font-weight:800;margin-right:10px;text-decoration:none;border-bottom:2px solid var(--pink)}
 .dots{position:absolute;inset:0;opacity:.18;pointer-events:none}
 @media(max-width:700px){.top .wrap{grid-template-columns:1fr}.stats{justify-content:flex-start}}
+.lang{position:absolute;top:12px;right:14px;z-index:3;display:flex;align-items:center;gap:4px;background:#1c1c20;border:2px solid var(--pink);border-radius:999px;padding:3px 8px 3px 10px;color:#fff;font-weight:800;font-size:14px}
+.lang select{background:transparent;color:#fff;border:0;font:inherit;font-weight:800;cursor:pointer;padding:2px}
+.lang option{color:#111;background:#fff}
+@media(max-width:700px){.top .badge{margin-right:130px}}
 </style>
 
 <style>
@@ -84,6 +89,7 @@ button,input,select{font:inherit;color:inherit}
 <div class="install" id="install" hidden></div>
 <header class="top band">
   <svg class="dots" aria-hidden="true"><defs><pattern id="pd" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.2" fill="#ff2e88"/></pattern></defs><rect width="100%" height="100%" fill="url(#pd)"/></svg>
+  <label class="lang">🌐<select id="lang" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option><option value="ja">日本語</option></select></label>
   <div class="wrap">
     <div>
       <span class="badge">Hecho por fans · no oficial</span>
@@ -616,7 +622,7 @@ const SP={
 'bratz-tyla':'https://fantasiapersonajes.es/bratz-x-tyla-2026-mu%C3%B1eca-colecci%C3%B3n',
 'bratz-lola':'https://www.elcorteingles.es/juguetes/A200047882-muneca-bratz-x-lola-indigo-bratz'
 };
-const esQ=d=>{const clean=x=>x.replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();const isM=/-\d+$/.test(d.id)&&d.l&&d.l.includes(' · ')||(/-\d+$/.test(d.id)&&d.members===null);let q=clean(d.n);if(isM){const base=clean(d.l.split(' · ')[0]);if(!q.toLowerCase().includes(base.toLowerCase()))q=base+' '+q}const b=clean(d.b);if(!/jakks|kikagoods/i.test(b)&&!q.toLowerCase().includes(b.toLowerCase().split(' ')[0]))q=b+' '+q;return q}
+const esQ=d0=>{const d=d0._o?{...d0,...d0._o}:d0;const clean=x=>x.replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();const isM=/-\d+$/.test(d.id)&&d.l&&d.l.includes(' · ')||(/-\d+$/.test(d.id)&&d.members===null);let q=clean(d.n);if(isM){const base=clean(d.l.split(' · ')[0]);if(!q.toLowerCase().includes(base.toLowerCase()))q=base+' '+q}const b=clean(d.b);if(!/jakks|kikagoods/i.test(b)&&!q.toLowerCase().includes(b.toLowerCase().split(' ')[0]))q=b+' '+q;return q}
 const esLinks=d=>{const q=encodeURIComponent(esQ(d));const L=[];if(SP[d.id])L.push(['Ficha en tienda española',SP[d.id]]);L.push(['Fantasía Personajes','https://fantasiapersonajes.es/buscar?s='+q],['Wallapop','https://es.wallapop.com/search?keywords='+q],['Vinted','https://www.vinted.es/catalog?search_text='+q],['Amazon.es','https://www.amazon.es/s?k='+q]);return L};
 const shopLink=d=>SHOP[d.id]?{u:SHOP[d.id],t:'Ver en tienda'}:{u:'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(d.n+' '+d.b+' '+(d.l||'')+' doll'),t:'Buscar fotos'};
 for(let k=D.length-1;k>=0;k--){const d=D[k];if(d.members){D.splice(k,1,...d.members.map((m,i)=>({...d,...m,members:null,id:d.id+'-'+i,l:d.n+(d.l?' · '+d.l:''),tips:[...(m.tips||[]),...d.tips]})))}}
@@ -626,6 +632,25 @@ D.forEach(d=>{d.cr=d.cr||'pelusa.doll';const bs=d.id.replace(/-\d+$/,'');d.more=
 const crs=d=>[d.cr,...d.more.map(m=>m[0])];
 const ES={"alicia-basa": "Sin anuncios en España", "mirrormi2-0": "Sin anuncios ahora mismo", "mirrormi2-1": "Sin anuncios ahora mismo", "mirrormi2-2": "Aún no ha salido", "sweet-screams27": "Aún no ha salido", "dracu-halloween": "200–220 € (pocos anuncios)", "sk-buffy": "70–100 €", "skelita-g3": "24–28 € (pocos anuncios)", "bratz-itgirlz-0": "Sin anuncios ahora mismo", "bratz-itgirlz-1": "Sin anuncios ahora mismo", "bratz-itgirlz-2": "Sin anuncios ahora mismo", "bratz-itgirlz-3": "Sin anuncios ahora mismo", "sk-kpdh-0": "Aún no ha salido", "sk-kpdh-1": "Aún no ha salido", "nefera-g3": "25–35 €", "atelier-0": "Sin anuncios ahora mismo", "atelier-1": "530–799 € (pocos anuncios)", "cleo-g1": "80–100 €", "dracu-vh": "800–900 €", "astranova": "110–120 € (pocos anuncios)", "twyla-g3": "20–70 €", "abbey-g3": "18–40 €", "catty-g3": "13–30 €", "venus-g3": "18–30 €", "jinafire-g3": "18–28 €", "mh-proto": "Sin anuncios ahora mismo", "licca-miku": "78 € (un solo anuncio)", "amaya": "10–30 €", "mirrormi-0": "35 € (pocos anuncios)", "mirrormi-1": "26–28 €", "mirrormi-2": "28–35 €", "mirrormi-3": "26–29 €", "mirrormi-4": "35–45 €", "mirrormi-5": "30–36 €", "frankie-g3": "10–25 €", "lagoona-g3": "22–35 €", "rochelle": "65–85 €", "elissabat": "100–150 € (G1)", "twyla-sweet": "300–310 €", "krampus": "175–220 €", "moonspell-0": "25–36 €", "moonspell-1": "29–34 €", "moonspell-2": "30–32 €", "moonspell-3": "29–30 €", "moonspell-4": "32–35 €", "selfscare": "25–45 €", "buried": "20–29 €", "elle-woods": "Sin anuncios ahora mismo", "ballet": "40–50 €", "bratz-lisa": "40–125 € (pocos anuncios)", "rumi": "45–60 €", "jinu": "32–45 €", "ouaz": "12–45 €", "lulu-elf": "20–25 € (pocos anuncios)", "haunt-couture": "100–250 € (Draculaura, hasta 575 €)", "reel-drama": "55–95 €", "shadow-high-0": "15–30 €", "shadow-high-1": "15–50 €", "shadow-high-2": "12–35 €", "shadow-high-3": "40–50 €", "shadow-high-4": "14–30 €", "shadow-high-5": "20–40 €", "lol-omg": "5–32 €", "mermaze": "12–40 €", "dia-muertos": "80–100 €", "mark-ryden": "Sin anuncios con precio ahora mismo", "alice": "Sin anuncios ahora mismo", "bratziez": "20–40 €", "bratz-tyla": "75–85 € (pocos anuncios)", "liroro": "8–18 € por caja (pocos anuncios)", "howleen": "15–40 €", "werecats": "120–250 € la pareja", "dcshg": "5–20 €", "sk-coraline": "145–160 €", "sk-elvira": "60–85 €", "sk-skeletor": "195–300 €", "sk-alien": "310–350 €", "sk-klowns": "160–180 €", "sk-river": "150–200 €", "abbey-fv": "155–255 €", "robecca-g3": "29–36 € (pocos anuncios)", "bratz-lola": "50–75 €", "ken-messi": "Sin anuncios ahora mismo", "hausdread": "Sin anuncios ahora mismo", "wicked": "40 € suelta · 50–135 € la pareja", "playmobil-barbie": "25–30 € por set", "wildchildz": "Sin anuncios ahora mismo", "mythcove": "Sin anuncios de esta serie (otras Minty: 25–40 €)", "evelynna": "Sin anuncios ahora mismo", "sk-mcr": "Aún no existe", "sk-myers": "150–200 €", "wednesday-raven": "36–60 €", "dawn-dance-0": "39–43 €", "dawn-dance-1": "40 € (pocos anuncios)", "janis": "90–120 € (pocos anuncios)", "totally-hair": "40–85 € (Whitney: 85 €)", "yasmin-holidayz": "80 € (un solo anuncio)", "jewel-mermaid": "30–50 € (la rubia); afroamericana: pocos anuncios", "aurora-dl70": "175 € (pocos anuncios)", "carnival-frights": "Sin anuncios ahora mismo"};
 D.forEach(d=>{d.es=ES[d.id]||ES[d.id.replace(/-\d+$/,'')]||'Sin anuncios ahora mismo'});
+const TX=LANG!=='es'&&window.I18N||null;
+const t=s=>(TX&&typeof s==='string'&&TX[s])||s;
+if(TX){
+  const tes=s=>{if(TX[s])return TX[s];(TX._es||[]).forEach(([a,b])=>{s=s.split(a).join(b)});return s};
+  const SK=new Set(['id','cr','vid','st','hair','dress','skin','src','es','more','_o']);
+  const walk=o=>{for(const k in o){if(SK.has(k))continue;const x=o[k];if(typeof x==='string')o[k]=t(x);else if(x&&typeof x==='object')walk(x)}};
+  D.forEach(d=>{d._o={n:d.n,l:d.l};walk(d);d.es=tes(d.es);d.more=d.more.map(([c,v,ti])=>[c,v,t(ti)])});
+  const R=(TX._re||[]).map(([a,b])=>[new RegExp(a),b]);
+  const one=c=>{let o=TX[c];if(o)return o;for(const [re,b] of R)if(re.test(c))return c.replace(re,(...m)=>b.replace(/\$(\d)/g,(_,i)=>one(m[i])));if(c.includes(' · ')){const p=c.split(' · '),q=p.map(x=>TX[x]||x);if(q.some((x,i)=>x!==p[i]))return q.join(' · ')}return c};
+  const tr=s=>{const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return s;const o=one(m[2]);return o===m[2]?s:m[1]+o+m[3]};
+  const AT=['placeholder','aria-label','title','alt'];
+  const tn=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const pn=n.parentNode&&n.parentNode.nodeName;if(pn==='SCRIPT'||pn==='STYLE')continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+    [root,...root.querySelectorAll('[placeholder],[aria-label],[title],[alt]')].forEach(e=>AT.forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v){const x=tr(v);if(x!==v)e.setAttribute(a,x)}}))};
+  document.documentElement.lang=LANG;document.title=t(document.title);
+  tn(document.body);
+  new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else if(n.nodeType===1)tn(n)})}).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('load',()=>tn(document.body));
+}
+(()=>{const s=document.getElementById('lang');if(!s)return;s.value=LANG;s.onchange=()=>{const l=s.value;try{localStorage.setItem('munecas-lang',l)}catch(e){}location.hash='lang='+l;location.reload()}})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let saved={fav:[],mia:[]};
 try{saved=Object.assign(saved,JSON.parse(localStorage.getItem('pelusa-archivo')||'{}'))}catch(e){}
@@ -731,7 +756,7 @@ function appOpen(d){
   const box=$('myph');const mine=PH.filter(p=>p.id===d.id).sort((a,b)=>b.t-a.t);
   box.innerHTML='';mine.forEach(p=>{const f=document.createElement('figure');const im=document.createElement('img');im.src=urlFor(p);im.alt='Mi foto de '+d.n;
     const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Borrar esta foto');
-    b.onclick=async()=>{if(!confirm('¿Borrar esta foto de tu móvil?'))return;await delPhoto(p.k);await loadPhotos();list();open(d.id)};f.append(im,b);box.appendChild(f)});
+    b.onclick=async()=>{if(!confirm(t('¿Borrar esta foto de tu móvil?')))return;await delPhoto(p.k);await loadPhotos();list();open(d.id)};f.append(im,b);box.appendChild(f)});
   const art=document.querySelector('#sheet .art');if(art&&mine[0]){const im=document.createElement('img');im.className='ph';im.alt='';im.src=urlFor(mine[0]);art.appendChild(im)}
   if(!mine.length)box.innerHTML='<p class="hint">Aún no has añadido fotos de esta muñeca.</p>';
   $('phin').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;
